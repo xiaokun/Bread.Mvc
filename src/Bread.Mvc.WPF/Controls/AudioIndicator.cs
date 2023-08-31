@@ -1,6 +1,9 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Brush = System.Windows.Media.Brush;
+using Orientation = System.Windows.Controls.Orientation;
+using Point = System.Windows.Point;
 
 namespace Bread.Mvc.WPF;
 

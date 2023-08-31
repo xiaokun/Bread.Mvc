@@ -64,7 +64,7 @@ public static class ComboBoxReactiveHelper
                         }
                     }
                     else {
-                        if (item.Equals(value))
+                        if (item != null && item.Equals(value))
                             break;
                     }
                     index++;

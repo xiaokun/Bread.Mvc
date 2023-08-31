@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls.Primitives;
+using Application = System.Windows.Application;
 
 namespace Bread.Mvc.WPF;
 

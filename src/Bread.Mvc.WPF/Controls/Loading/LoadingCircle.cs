@@ -3,6 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Binding = System.Windows.Data.Binding;
+using Point = System.Windows.Point;
 
 namespace Bread.Mvc.WPF;
 
@@ -157,7 +159,7 @@ public class LoadingCircle : LoadingBase
     private Border CreateBorder(int index)
     {
         var ellipse = CreateEllipse(index);
-        ellipse.HorizontalAlignment = HorizontalAlignment.Center;
+        ellipse.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
         ellipse.VerticalAlignment = VerticalAlignment.Bottom;
         var rt = new RotateTransform {
             Angle = -DotInterval * index

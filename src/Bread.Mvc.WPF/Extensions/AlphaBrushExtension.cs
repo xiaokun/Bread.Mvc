@@ -1,6 +1,8 @@
 ﻿using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
+using Application = System.Windows.Application;
+using Color = System.Windows.Media.Color;
 
 namespace Bread.Mvc.WPF;
 

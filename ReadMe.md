@@ -1,17 +1,14 @@
 # Bread.Mvc
 [![NuGet Status](https://img.shields.io/nuget/v/Bread.Mvc.svg)](https://www.nuget.org/packages/Bread.Mvc)
 
-Bread.Mvc 是一款完全支持 Native AOT 的 MVC 框架。
+[Bread.Mvc](https://gitee.com/rizo/bread-mvc) 是一款完全支持 Native AOT 的 MVC 框架，搭配同样支持 AOT 的 Avalonia，让你的开发事半功倍。项目开源在 Gitee，欢迎 [Star](https://gitee.com/rizo/bread-mvc)。
 
 ## 1. Ioc 容器
 
-Bread.Mvc 框架重度使用 [ZeroIoC](https://github.com/byme8/ZeroIoC) 作为 IoC 容器。ZeroIoc 是一款摒弃了反射的 IoC 容器，具有极高的性能并且完全兼容AOT。为了支持 .net 7, 我对 ZeroIoc 代码做了零星修改，重新发布在 [Bread.ZeroIoc](https://www.nuget.org/packages/Bread.ZeroIoC/)。
+IoC容器是 MVC 框架的核心，为了支持AOT，Bread.Mvc 框架选择使用 [ZeroIoC](https://github.com/byme8/ZeroIoC) 作为 IoC 容器。ZeroIoC 是一款摒弃了反射的 IoC 容器，具有极高的性能并且完全兼容AOT。为了支持 .net 7, 我对 ZeroIoC 代码做了零星修改，重新发布在 [Bread.ZeroIoC](https://www.nuget.org/packages/Bread.ZeroIoC/)。
 
 ### 1.1 服务注册
-由于不能使用反射，ZeroIoc 使用 SourceGenerator 在编译期生成注入代码，这个机制依赖 ZeroIoCContainer 触发。
-ZeroIoCContainer 是部分类，并实现了 Bootstrap 方法，用户的注册代码必须放在这个方法中才会被自动生成。
-您可以将服务注册类放在项目的不同地方，或者放在不同的项目中。
-请参见以下代码实现自己的注册类：
+由于不能使用反射，ZeroIoc 使用 SourceGenerator 技术在编译期生成注入代码，这个机制依赖 ZeroIoCContainer 来触发。ZeroIoCContainer 是部分类，并声明了 Bootstrap 方法，用户的注入注册代码必须放在这个方法中才会被自动生成。您可以将服务注册类放在项目的不同地方，或者放在不同的项目中。请参见以下代码实现自己的注册类：
 
 ```C#
 using Bread.Mvc;
@@ -43,7 +40,7 @@ using Bread.Mvc;
 IoC.Init(new XDocContainer(), new SessionContainer());
 ```
 
-为了帮助理解，可以查看 IoC.Init 函数的源代码，大致如下所示：
+为了帮助理解，可以查看 IoC.Init 函数的源代码，就是将分布在不同地方的多个注册类合并为一个，大致如下所示：
 
 ```C#
 public static void Init(params ZeroIoCContainer[] containers)
@@ -62,7 +59,7 @@ public static void Init(params ZeroIoCContainer[] containers)
 
 ***声明：***  
 
-用户的输入被抽象为Command，Command 连接用户界面和 Controller。请参见如下代码：
+用户的输入被抽象为Command，Command 连接用户界面和 Controller。请参见如下代码声明自己的 Command ：
 
 ```C#
 public static class AppCommands
@@ -77,7 +74,7 @@ public static class AppCommands
 }
 ```
 
-有两种类型的 Command， 普通 Command 和 AsyncCommand。如您所见， AsyncCommand 支持异步操作。  
+有两种类型的 Command， 普通 Command 和 AsyncCommand。如您所见， AsyncCommand 支持 await 操作。  
 
 ***使用：***
 
@@ -107,8 +104,8 @@ private void UiBtnLeft_Click(object? sender, global::Avalonia.Interactivity.Rout
 
 ### 2.2 Controller
 
-Controller 是处理业务逻辑的地方。在上面 IoC 注册的例子中，SessionController 就是一个我们自己定义的 Controller 类。
-Controller 子类能自动注入已注册过的服务（Model）。
+Controller 是业务逻辑的入口，您将在这里集中处理程序的各种逻辑。在上面 IoC 注册的例子中，SessionController 就是一个我们自己定义的 Controller 类。
+Controller 子类能自动注入已注册过的服务（Model）。请尽可能使用组合模式以防止 Controller 代码体积膨胀。
 
 ```C#
 public class SessionController : Controller, IDisposable
@@ -144,8 +141,8 @@ public class SessionController : Controller, IDisposable
 
 有以下几点需要特别注意：
 
-- 必须继承自 Controller 类才会被 Ioc 自动实例化（避免没有显式获取时 Command 的 Event 事件不被挂接）；
-- 必须使用 AddSingleton 注册，防止事件被多次挂接；
+- 必须继承自 Controller 类才会被 Ioc 初始化时自动实例化（避免没有显式获取时 Command 的 Event 事件不被挂接）；
+- 所有Controller都是单例模式，必须使用 AddSingleton 注册，防止 Command 事件挂接后被多次触发；
 - 构造函数中的参数 Model 类也必须在 ZeroIoCContainer 中注册才会自动注入；
 - 相关 Command 的事件处理函数必须写在构造函数中；
 - Command 可挂接在不同的 Controller 中，但是不保证执行顺序；
@@ -259,7 +256,7 @@ public partial class SettingsPanel : UserControl
 {
     SpotModel _spot = null!;
 
-    public EngineSettingsPanel()
+    public SettingsPanel()
     {
         InitializeComponent();
 
@@ -289,6 +286,8 @@ public partial class SettingsPanel : UserControl
 ```
 
 ### 3.2 WPF
+
+略，不想多说。
 
 ### 3.3 日志
 
@@ -403,3 +402,9 @@ public class AppModel : Model
 }
 
 ```
+
+## 4. 限制
+
+- 只支持 .net 7 及之后的版本；
+- 不支持 asp.net core；
+- 目前支持了 WPF 和 Avalonia；

@@ -8,11 +8,11 @@
 
 	<ItemGroup>
 		<PackageReference Include="Avalonia.Desktop" Version="11.0.4" />
-		<PackageReference Include="Bread.Mvc" Version="1.3.5" />
+		<PackageReference Include="Bread.Mvc" Version="1.3.6" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Update="ReadMe.md">
+	  <None Include="ReadMe.md">
 	    <Pack>True</Pack>
 	    <PackagePath>\</PackagePath>
 	  </None>

@@ -1,6 +1,8 @@
 ﻿using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
+using Color = System.Windows.Media.Color;
+using Pen = System.Windows.Media.Pen;
 
 namespace Bread.Mvc.WPF;
 
