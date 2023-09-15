@@ -28,6 +28,26 @@ public static class Extensions
         }
     }
 
+    public static void SetYes(this StyledElement se, bool yes)
+    {
+        if (yes) {
+            if (se.Classes.Contains("no")) {
+                se.Classes.Remove("no");
+            }
+            if (se.Classes.Contains("yes") == false) {
+                se.Classes.Add("yes");
+            }
+        }
+        else {
+            if (se.Classes.Contains("yes")) {
+                se.Classes.Remove("yes");
+            }
+            if (se.Classes.Contains("no") == false) {
+                se.Classes.Add("no");
+            }
+        }
+    }
+
     public static Color FindColor(this Control ctr, string key)
     {
         if (Application.Current!.TryFindResource(key, out object? value)) {
@@ -54,7 +74,7 @@ public static class Extensions
         if (rawUri.StartsWith("avares://") == false) {
             throw new ArgumentException("rawUri must start with avares://");
         }
-       
+
         var asset = AssetLoader.Open(new Uri(rawUri));
         if (asset == null) throw new EntryPointNotFoundException(rawUri);
         var obj = Activator.CreateInstance(typeof(T), asset);

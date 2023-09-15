@@ -11,7 +11,7 @@ public class ApplicationInstance : IDisposable
     {
     }
 
-    private bool CheckRunning(Guid id)
+    public bool CheckRunning(Guid id)
     {
         if (_mutex != null) {
             return false;

@@ -32,7 +32,7 @@ public partial class SessionContainer : ZeroIoCContainer
 
 ### 1.2 IoC 容器初始化
 
-需要使用 IoC.Init 方法初始化 IoC 容器，一般推荐在程序启动之前完成服务注册和 IoC 容器的初始化操作。请参见如下代码：
+需要使用 ***IoC.Init*** 方法初始化 IoC 容器，一般推荐在程序启动之前完成服务注册和 IoC 容器的初始化操作。请参见如下代码：
 
 ```C#
 using Bread.Mvc;
@@ -40,7 +40,7 @@ using Bread.Mvc;
 IoC.Init(new XDocContainer(), new SessionContainer());
 ```
 
-为了帮助理解，可以查看 IoC.Init 函数的源代码，就是将分布在不同地方的多个注册类合并为一个，大致如下所示：
+为了帮助理解，可以查看 ***IoC.Init*** 函数的源代码，就是将分布在不同地方的多个注册类合并为一个，大致如下所示：
 
 ```C#
 public static void Init(params ZeroIoCContainer[] containers)
@@ -53,13 +53,23 @@ public static void Init(params ZeroIoCContainer[] containers)
 }
 ```
 
+### 1.3 获取实例
+
+***使用***
+
+使用 ***IoC.Get*** 获取容器中已注入的实例，如下 AppModel 是一个用户注册的 Model 类：
+
+```C#
+var app = IoC.Get<AppModel>();
+```
+
 ## 2. MVC 架构
 
 ### 2.1 Command
 
 ***声明：***  
 
-用户的输入被抽象为Command，Command 连接用户界面和 Controller。请参见如下代码声明自己的 Command ：
+用户的输入被抽象为 ***Command***，Command 连接用户界面和 Controller。请参见如下代码声明自己的 Command ：
 
 ```C#
 public static class AppCommands
@@ -81,13 +91,13 @@ public static class AppCommands
 一般我们我在 xaml 或 axaml 的后缀代码文件中使用 Command，表示响应用户的输入。
 
 ```C#
-private void UiListBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+private async void UiListBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
 {
     if (e.AddedItems == null || e.AddedItems.Count == 0) return;
     if (e.AddedItems[0] is not ImageItemViewModel img) return;
     if (img == _session.CurrentImage) return;
 
-    SessionCommands.SwitchImage.Execution(img);
+    await SessionCommands.ImportAsync.ExecutionAsync(img);
 }
 
 private void UiBtnRight_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
