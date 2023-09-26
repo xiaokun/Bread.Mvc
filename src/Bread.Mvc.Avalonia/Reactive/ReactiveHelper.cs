@@ -87,6 +87,42 @@ public static class ReactiveHelper
     }
 
     /// <summary>
+    /// TextBox Bind to Model's T property
+    /// </summary>
+    public static void BindTo<M>(this TextBox box, M m, Expression<Func<M, string>> exp, string? format = null) where M : Model
+    {
+        var property = (PropertyInfo)((MemberExpression)exp.Body).Member;
+
+        m.Watch(() => {
+            try {
+                var obj = (string?)property.GetValue(m);
+                if (obj == null) return;
+
+                var text = string.IsNullOrWhiteSpace(format) ? obj.ToString() : string.Format(format, obj);
+                if (box.Text == text) return;
+                box.Text = text;
+            }
+            catch (Exception ex) {
+                Log.Exception(ex);
+            }
+        }, property.Name);
+
+        box.TextChanged += (s, e) => {
+            try {
+                var text = box.Text;
+                if (string.IsNullOrWhiteSpace(text)) {
+                    property.SetValue(m, string.Empty);
+                    return;
+                }
+                property.SetValue(m, text);
+            }
+            catch (Exception ex) {
+                Log.Exception(ex);
+            }
+        };
+    }
+
+    /// <summary>
     /// RadioButton Bind to Model's Enum property
     /// </summary>
     public static void BindTo<M, E>(this RadioButton btn, M m, Expression<Func<M, E>> exp, E target)
