@@ -8,43 +8,19 @@ namespace Bread.Mvc.Avalonia;
 
 public static class Extensions
 {
-    public static void SetCheck(this StyledElement se, bool ischecked)
+    /// <summary>
+    /// 切换元素的Classes 
+    /// </summary>
+    /// <param name="se">UI元素</param>
+    /// <param name="add">需要新增的Class</param>
+    /// <param name="remove">需要移除的Class</param>
+    public static void ToggleClasses(this StyledElement se, string add, string remove)
     {
-        if (ischecked) {
-            if (se.Classes.Contains("unchecked")) {
-                se.Classes.Remove("unchecked");
-            }
-            if (se.Classes.Contains("checked") == false) {
-                se.Classes.Add("checked");
-            }
+        if (se.Classes.Contains(remove)) {
+            se.Classes.Remove(remove);
         }
-        else {
-            if (se.Classes.Contains("checked")) {
-                se.Classes.Remove("checked");
-            }
-            if (se.Classes.Contains("unchecked") == false) {
-                se.Classes.Add("unchecked");
-            }
-        }
-    }
-
-    public static void SetYes(this StyledElement se, bool yes)
-    {
-        if (yes) {
-            if (se.Classes.Contains("no")) {
-                se.Classes.Remove("no");
-            }
-            if (se.Classes.Contains("yes") == false) {
-                se.Classes.Add("yes");
-            }
-        }
-        else {
-            if (se.Classes.Contains("yes")) {
-                se.Classes.Remove("yes");
-            }
-            if (se.Classes.Contains("no") == false) {
-                se.Classes.Add("no");
-            }
+        if (se.Classes.Contains(add) == false) {
+            se.Classes.Add(add);
         }
     }
 
@@ -102,38 +78,6 @@ public static class Extensions
         radiusTopRight = Math.Min(radiusTopRight, max);
         radiusBottomRight = Math.Min(radiusBottomRight, max);
         radiusBottomLeft = Math.Min(radiusBottomLeft, max);
-
-        //if (!MathUtilities.IsZero(radiusTopLeft)) {
-        //    radiusTopLeft = Math.Min(radiusTopLeft, rect.Width / 2);
-        //}
-
-        //if (!MathUtilities.IsZero(radiusTopLeft)) {
-        //    radiusTopLeft = Math.Min(radiusTopLeft, rect.Height / 2);
-        //}
-
-        //if (!MathUtilities.IsZero(radiusTopRight)) {
-        //    radiusTopRight = Math.Min(radiusTopRight, rect.Width / 2);
-        //}
-
-        //if (!MathUtilities.IsZero(radiusTopRight)) {
-        //    radiusTopRight = Math.Min(radiusTopRight, rect.Height / 2);
-        //}
-
-        //if (!MathUtilities.IsZero(radiusBottomRight)) {
-        //    radiusBottomRight = Math.Min(radiusBottomRight, rect.Width / 2);
-        //}
-
-        //if (!MathUtilities.IsZero(radiusBottomRight)) {
-        //    radiusBottomRight = Math.Min(radiusBottomRight, rect.Height / 2);
-        //}
-
-        //if (!MathUtilities.IsZero(radiusBottomLeft)) {
-        //    radiusBottomLeft = Math.Min(radiusBottomLeft, rect.Width / 2);
-        //}
-
-        //if (!MathUtilities.IsZero(radiusBottomLeft)) {
-        //    radiusBottomLeft = Math.Min(radiusBottomLeft, rect.Height / 2);
-        //}
 
         dc.DrawRectangle(brush, pen,
             new RoundedRect(rect, radiusTopLeft, radiusTopRight, radiusBottomRight, radiusBottomLeft),
