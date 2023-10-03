@@ -11,6 +11,8 @@ public class InnerDialog : UserControl
 {
     public bool IsBackgroundBlur { get; protected set; } = true;
 
+    public Window? Overlay => _window;
+
     public bool? Result { get; set; } = null;
 
     private static int LayerIndex = 1500;

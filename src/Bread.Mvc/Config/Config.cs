@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using System.IO;
 
 namespace Bread.Mvc;
 
@@ -71,7 +70,7 @@ public class Config
         HasModified = false;
 
         if (!File.Exists(_path)) {
-            Log.Error($"配置文件加载失败：{_path}");
+            Log.Info($"配置文件不存在：{_path}");
             return;
         }
 
@@ -111,19 +110,20 @@ public class Config
 
     public void Save()
     {
-        if (!HasModified) return;
-
-        string bakPath = _path + ".bak";
-        try {
-            if (File.Exists(_path)) File.Copy(_path, bakPath, true);
-        }
-        catch (Exception ex) {
-            Log.Exception(ex);
-            return;
-        }
-
         bool successd = false;
+        string bakPath = _path + ".bak";
+      
         try {
+            if(File.Exists(_path) == false) {
+                HasModified = true;
+            }
+
+            if (!HasModified) return;
+            
+            if (File.Exists(_path)) {
+                File.Copy(_path, bakPath, true);
+            }
+
             using var writer = File.CreateText(_path);
             foreach (var item in Items) {
                 writer.WriteLine($"{item.Key} = {item.Value}");
@@ -140,7 +140,9 @@ public class Config
         }
         finally {
             if (File.Exists(bakPath)) {
-                if (!successd) File.Copy(bakPath, _path, true);
+                if (!successd) {
+                    File.Copy(bakPath, _path, true);
+                }
                 File.Delete(bakPath);
             }
         }
