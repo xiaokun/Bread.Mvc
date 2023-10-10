@@ -14,15 +14,18 @@ public static class Extensions
     /// <param name="se">UI元素</param>
     /// <param name="add">需要新增的Class</param>
     /// <param name="remove">需要移除的Class</param>
-    public static void ToggleClasses(this StyledElement se, string add, string remove)
+    public static void ToggleClasses(this StyledElement se, string add, params string[] removes)
     {
-        if (se.Classes.Contains(remove)) {
-            se.Classes.Remove(remove);
+        foreach (var remove in removes) {
+            if (se.Classes.Contains(remove)) {
+                se.Classes.Remove(remove);
+            }
         }
         if (se.Classes.Contains(add) == false) {
             se.Classes.Add(add);
         }
     }
+
 
     public static Color FindColor(this Control ctr, string key)
     {
