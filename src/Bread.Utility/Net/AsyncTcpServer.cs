@@ -240,6 +240,7 @@ public class AsyncTcpServer : IDisposable
         var internalClient = (TcpClientState?)ar.AsyncState;
         if (internalClient == null) return;
 
+        if (internalClient.Client.Connected == false) return;
         var networkStream = internalClient.Stream;
 
         int numberOfReadBytes = 0;
@@ -250,23 +251,28 @@ public class AsyncTcpServer : IDisposable
             numberOfReadBytes = 0;
         }
 
-        if (numberOfReadBytes == 0) {
-            // connection has been closed
-            lock (this.clients) {
-                this.clients.Remove(internalClient);
-                RaiseClientDisconnected(internalClient.Client);
-                return;
+        try {
+            if (numberOfReadBytes == 0) {
+                // connection has been closed
+                lock (this.clients) {
+                    this.clients.Remove(internalClient);
+                    RaiseClientDisconnected(internalClient.Client);
+                    return;
+                }
             }
+
+            // received byte and trigger event notification
+            byte[] receivedBytes = new byte[numberOfReadBytes];
+            Buffer.BlockCopy(internalClient.Buffer, 0, receivedBytes, 0, numberOfReadBytes);
+            RaiseDatagramReceived(internalClient.Client, receivedBytes);
+            RaisePlaintextReceived(internalClient.Client, receivedBytes);
+
+            // continue listening for tcp datagram packets
+            networkStream.BeginRead(internalClient.Buffer, 0, internalClient.Buffer.Length, HandleDatagramReceived, internalClient);
         }
-
-        // received byte and trigger event notification
-        byte[] receivedBytes = new byte[numberOfReadBytes];
-        Buffer.BlockCopy(internalClient.Buffer, 0, receivedBytes, 0, numberOfReadBytes);
-        RaiseDatagramReceived(internalClient.Client, receivedBytes);
-        RaisePlaintextReceived(internalClient.Client, receivedBytes);
-
-        // continue listening for tcp datagram packets
-        networkStream.BeginRead(internalClient.Buffer, 0, internalClient.Buffer.Length, HandleDatagramReceived, internalClient);
+        catch (Exception ex) {
+            Log.Exception(ex);
+        }
     }
 
     #endregion
