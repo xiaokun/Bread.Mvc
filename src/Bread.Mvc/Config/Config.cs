@@ -202,6 +202,25 @@ public class Config
     }
 
 
+    public void Delete(string group, string key)
+    {
+        if (string.IsNullOrEmpty(group)) {
+            if (Items.ContainsKey(key)) {
+              Items.Remove(key);
+            }
+            return;
+        }
+
+        if (Groups.ContainsKey(group) == false)
+            return;
+
+        var g = Groups[group];
+        if(g == null) return;
+        if(g.Items.ContainsKey(key) == false) 
+            return;
+        g.Items.Remove(key);
+    }
+
     /// <summary>
     /// 获取Category的Value
     /// </summary>
