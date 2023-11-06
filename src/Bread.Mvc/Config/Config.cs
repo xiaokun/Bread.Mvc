@@ -53,11 +53,11 @@ public class Config
             return;
         }
 
-        if(Directory.Exists(folder) == false) {
+        if (Directory.Exists(folder) == false) {
             try {
                 Directory.CreateDirectory(folder);
             }
-            catch(Exception ex) {
+            catch (Exception ex) {
                 Log.Exception(ex);
             }
         }
@@ -112,14 +112,14 @@ public class Config
     {
         bool successd = false;
         string bakPath = _path + ".bak";
-      
+
         try {
-            if(File.Exists(_path) == false) {
+            if (File.Exists(_path) == false) {
                 HasModified = true;
             }
 
             if (!HasModified) return;
-            
+
             if (File.Exists(_path)) {
                 File.Copy(_path, bakPath, true);
             }
@@ -188,8 +188,8 @@ public class Config
 
     public void Clear(string group)
     {
-        if(string.IsNullOrEmpty(group)) {
-            if(Items.Count > 0) HasModified = true;
+        if (string.IsNullOrEmpty(group)) {
+            if (Items.Count > 0) HasModified = true;
             Items.Clear();
             return;
         }
@@ -206,7 +206,8 @@ public class Config
     {
         if (string.IsNullOrEmpty(group)) {
             if (Items.ContainsKey(key)) {
-              Items.Remove(key);
+                Items.Remove(key);
+                HasModified = true;
             }
             return;
         }
@@ -215,10 +216,11 @@ public class Config
             return;
 
         var g = Groups[group];
-        if(g == null) return;
-        if(g.Items.ContainsKey(key) == false) 
+        if (g == null) return;
+        if (g.Items.ContainsKey(key) == false)
             return;
         g.Items.Remove(key);
+        HasModified = true;
     }
 
     /// <summary>
