@@ -13,12 +13,17 @@ public class ApplicationInstance : IDisposable
 
     public bool CheckRunning(Guid id)
     {
+       return CheckRunning(id.ToString());
+    }
+
+    public bool CheckRunning(string id)
+    {
         if (_mutex != null) {
             return false;
         }
 
         try {
-            var mutextId = $"Global\\{{{id.ToString()}}}";
+            var mutextId = $"Global\\{{{id}}}";
             var mutex = new Mutex(true, mutextId, out bool canCreate);
             //Log.Info($"create app instance mutex : {mutextId}:{canCreate}");
             Log.Flush();

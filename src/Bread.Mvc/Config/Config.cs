@@ -15,9 +15,7 @@ public class Config
             return GetValue(string.Empty, key);
         }
         set {
-            if (string.IsNullOrWhiteSpace(value) == false) {
-                SetValue(string.Empty, key, value);
-            }
+            SetValue(string.Empty, key, value ?? string.Empty);
         }
     }
 
@@ -29,9 +27,7 @@ public class Config
         }
         set {
             if (group.EndsWith("Model")) group = group[0..^5];
-            if (string.IsNullOrWhiteSpace(value) == false) {
-                SetValue(group, key, value);
-            }
+            SetValue(group, key, value ?? string.Empty);
         }
     }
 
