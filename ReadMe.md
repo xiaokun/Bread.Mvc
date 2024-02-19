@@ -342,7 +342,7 @@ public static class Log
 内置 Config 类用于 ini 文件读写。
 
 ```C#
-public class CustomController : Controller
+public class AppController : Controller
 {
     Config _appConfig;
     readonly AppModel _app;

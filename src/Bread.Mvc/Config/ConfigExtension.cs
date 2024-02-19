@@ -1,7 +1,10 @@
-﻿namespace Bread.Mvc;
+﻿using System.Text;
+
+namespace Bread.Mvc;
 
 public static class ConfigExtension
 {
+
     private const string KeyValueSeperator = "|#|";
 
     public static void Load(this Config config, string group, string key, Action<bool> action)
@@ -82,12 +85,12 @@ public static class ConfigExtension
         catch (Exception ex) {
             Log.Exception(ex);
         }
+
         return result;
     }
 
 
-    public static List<T> LoadList<T>(this Config config, string group,
-        IFormatProvider? valueFormat = null) where T : IParsable<T>
+    public static List<T> LoadList<T>(this Config config, string group, IFormatProvider? valueFormat = null) where T : IParsable<T>
     {
         var result = new List<T>();
 
@@ -109,9 +112,13 @@ public static class ConfigExtension
         catch (Exception ex) {
             Log.Exception(ex);
         }
+
         return result;
     }
 
+    /// <summary>
+    /// 将序列使用序号保存，用于比较复杂的自定义数据类型
+    /// </summary>
     public static void SaveList<T>(this Config config, string group, IList<T> list) where T : notnull
     {
         config.Clear(group);
@@ -124,6 +131,46 @@ public static class ConfigExtension
             var item = list[i];
             if (item == null) continue;
             config[group, i.ToString()] = item.ToString();
+        }
+    }
+
+
+    /// <summary>
+    /// 导入使用','分隔的序列
+    /// </summary>
+    public static void LoadListArray<T>(this Config config, List<T> list, string group, string name, IFormatProvider? valueFormat = null) where T : IParsable<T>
+    {
+        list.Clear();
+
+        var ps = config[group, name];
+        if (string.IsNullOrWhiteSpace(ps)) {
+            return;
+        }
+
+        var splits = ps.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var value in splits) {
+            if (T.TryParse(value, valueFormat, out var v)) {
+                list.Add(v);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 将序列保存到配置，使用','分隔
+    /// </summary>
+    public static void SaveListArray<T>(this Config config, List<T> list, string group, string name) where T : IParsable<T>
+    {
+        if (list.Count == 0) {
+            config[group, name] = string.Empty;
+        }
+        else {
+            var ps = new StringBuilder(100);
+            foreach (var value in list) {
+                ps.Append(value.ToString());
+                ps.Append(',');
+            }
+
+            config[group, name] = ps.ToString().TrimEnd(',');
         }
     }
 
@@ -283,6 +330,8 @@ public static class ConfigExtension
             index++;
         }
     }
+
+
 
     #endregion
 

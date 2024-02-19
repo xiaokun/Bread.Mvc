@@ -121,12 +121,17 @@ public class Config
             }
 
             using var writer = File.CreateText(_path);
+
             foreach (var item in Items) {
                 writer.WriteLine($"{item.Key} = {item.Value}");
             }
+
             foreach (var g in Groups) {
-                g.Value.SaveTo(writer);
+                if(g.Value.Items.Count > 0) {
+                    g.Value.SaveTo(writer);
+                }
             }
+
             writer.Flush();
             successd = true;
             HasModified = false;
