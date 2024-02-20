@@ -4,7 +4,6 @@ namespace Bread.Mvc;
 
 public static class ConfigExtension
 {
-
     private const string KeyValueSeperator = "|#|";
 
     public static void Load(this Config config, string group, string key, Action<bool> action)
