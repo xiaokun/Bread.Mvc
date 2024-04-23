@@ -1,7 +1,4 @@
-﻿using System;
-using System.Drawing;
-using System.Windows.Forms;
-using System.Windows.Interop;
+﻿using System.Windows.Interop;
 
 namespace Bread.Mvc.WPF;
 

@@ -30,7 +30,7 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
 
     public int H => Height;
 
-    public System.Drawing.Size Size => new System.Drawing.Size(Width, Height);
+    public SizeN Size => new SizeN(Width, Height);
 
     public RectN()
     {
@@ -95,7 +95,7 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
             , (int)(Width * rc.Width), (int)(Height * rc.Height));
     }
 
-    public bool Contains(System.Drawing.Point pt)
+    public bool Contains(PointN pt)
     {
         return Contains(pt.X, pt.Y);
     }

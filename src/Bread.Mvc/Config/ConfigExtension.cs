@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿using System.Buffers.Binary;
+using System.Numerics;
+using System.Text;
 
 namespace Bread.Mvc;
 
@@ -25,6 +27,27 @@ public static class ConfigExtension
         }
     }
 
+    public static void Load(this Config config, string group, string key, out bool value)
+    {
+        value = false;
+        var content = config[group, key];
+
+        try {
+            if (string.IsNullOrWhiteSpace(content)) return;
+            if (bool.TryParse(content, out bool result)) {
+                value = result;
+            }
+            else {
+                Log.Error($"convert value {content ?? "null"} from [{group}]:{key} to type bool failed.");
+            }
+        }
+        catch (Exception ex) {
+            Log.Error($"convert value {content ?? "null"} from [{group}]:{key} to type bool failed.");
+            Log.Exception(ex);
+        }
+    }
+
+
     public static void Load(this Config config, string group, string key, Action<string> action)
     {
         var content = config[group, key];
@@ -43,6 +66,26 @@ public static class ConfigExtension
         }
     }
 
+    public static void Load(this Config config, string group, string key, out string value)
+    {
+
+        var content = config[group, key];
+
+        try {
+            if (string.IsNullOrWhiteSpace(content)) {
+                value = string.Empty;
+            }
+            else {
+                value = content;
+            }
+        }
+        catch (Exception ex) {
+            Log.Error($"convert value {content ?? "null"} from [{group}]:{key} to type string failed.");
+            Log.Exception(ex);
+        }
+        value = string.Empty;
+    }
+
     public static void Load<T>(this Config config, string group, string key, Action<T> action,
         IFormatProvider? format = null) where T : IParsable<T>
     {
@@ -58,6 +101,30 @@ public static class ConfigExtension
             }
         }
         catch (Exception ex) {
+            Log.Error($"convert value {content ?? "null"} from [{group}]:{key} to type {nameof(T)} failed.");
+            Log.Exception(ex);
+        }
+    }
+
+    public static void Load<T>(this Config config, string group, string key, out T value,
+       IFormatProvider? format = null) where T : IParsable<T>
+    {
+        var content = config[group, key];
+
+        try {
+            if (string.IsNullOrWhiteSpace(content)) {
+                value = default!;
+            }
+            else if (T.TryParse(content, format, out T? result)) {
+                value = result;
+            }
+            else {
+                value = default!;
+                Log.Error($"convert value {content ?? "null"} from [{group}]:{key} to type {nameof(T)} failed.");
+            }
+        }
+        catch (Exception ex) {
+            value = default!;
             Log.Error($"convert value {content ?? "null"} from [{group}]:{key} to type {nameof(T)} failed.");
             Log.Exception(ex);
         }

@@ -1,5 +1,4 @@
-﻿using System.Drawing;
-using Bread.Utility.IO;
+﻿using Bread.Utility.IO;
 
 namespace Bread.Utility;
 
@@ -54,70 +53,71 @@ public class VideoHelper
     }
 
 
-    private static int MulDiv(int number, int numerator, int denominator)
-    {
-        return (int)(((long)number * numerator) / denominator);
-    }
-
-
-    public Rectangle LetterBoxRect(Size videoSource, Rectangle wndRect)
-    {
-        // figure out src/dest scale ratios
-        int iSrcWidth = videoSource.Width;
-        int iSrcHeight = videoSource.Height;
-
-        int iDstWidth = wndRect.Width;
-        int iDstHeight = wndRect.Height;
-
-        int iDstLBWidth;
-        int iDstLBHeight;
-
-        if (MulDiv(iSrcWidth, iDstHeight, iSrcHeight) <= iDstWidth) {
-            // Column letter boxing ("pillar box")
-            iDstLBWidth = MulDiv(iDstHeight, iSrcWidth, iSrcHeight);
-            iDstLBHeight = iDstHeight;
-        }
-        else {
-            // Row letter boxing.
-            iDstLBWidth = iDstWidth;
-            iDstLBHeight = MulDiv(iDstWidth, iSrcHeight, iSrcWidth);
-        }
-
-        // Create a centered rectangle within the current destination rect
-        int left = wndRect.Left + ((iDstWidth - iDstLBWidth) / 2);
-        int top = wndRect.Top + ((iDstHeight - iDstLBHeight) / 2);
-
-        return new Rectangle(left, top, left + iDstLBWidth, top + iDstLBHeight);
-    }
-
-
-    /// <summary>
-    /// 获取所见即所得视频播放窗口的最佳显示位置
+    /// 保持输入比例不变，在不裁剪的情况下，将输入矩形填充至目标矩形区域的最大居中位置
     /// </summary>
-    /// <param name="destRect">目标区域</param>
-    /// <param name="inputSize">输入尺寸，视频的未缩放前的实际尺寸</param>
-    /// <param name="minMargin">最小边距</param>
-    /// <returns></returns>
-    public static RectangleF GetVideoRect(RectangleF destRect, SizeF inputSize, int minMargin = 0)
+    /// <param name="dst">目标区域矩形</param>
+    /// <param name="input">输入矩形尺寸</param>
+    /// <returns>填充区域</returns>
+    public RectN LetterBox(RectN dst, SizeN input)
     {
-        RectangleF rect = RectangleF.Empty;
-        if (destRect.Width == 0 || destRect.Height == 0 || inputSize.Width == 0 || inputSize.Height == 0) {
+        RectN rect = RectN.Empty;
+
+        if (dst.Width == 0 || dst.Height == 0 || input.Width == 0 || input.Height == 0) {
             return rect;
         }
 
-        double destRatio = destRect.Width / (double)destRect.Height; //宽高比
-        double inputRatio = inputSize.Width / (double)inputSize.Height;
+        //宽高比, 数字越大说明越宽
+        double inputRatio = input.Width / (double)input.Height;
+        double destRatio = dst.Width / (double)dst.Height;
+
         if (destRatio > inputRatio) {
-            rect.Height = destRect.Height - minMargin * 2;
-            rect.Y = destRect.Y + minMargin;
+            // 输出区域更宽，使用列模式，输出区域两边冗余
+            rect.Height = dst.Height;
+            rect.Y = dst.Y;
             rect.Width = (int)(rect.Height * inputRatio);
-            rect.X = destRect.X + (int)((destRect.Width - rect.Width) / 2.0);
+            rect.X = (int)(dst.X + (dst.Width - rect.Width) / 2.0);
         }
         else {
-            rect.Width = destRect.Width - minMargin * 2;
-            rect.X = destRect.X + minMargin;
+            // 输入区域更宽，使用行模式，输出区域上下冗余
+            rect.Width = dst.Width;
+            rect.X = dst.X;
             rect.Height = (int)(rect.Width / inputRatio);
-            rect.Y = destRect.Y + (int)((destRect.Height - rect.Height) / 2.0);
+            rect.Y = (int)(dst.Y + (dst.Height - rect.Height) / 2.0);
+        }
+        return rect;
+    }
+
+
+    /// 保持输入比例不变，在不裁剪的情况下，将输入矩形填充至目标矩形区域的最大居中位置
+    /// </summary>
+    /// <param name="dst">目标区域矩形</param>
+    /// <param name="input">输入矩形尺寸</param>
+    /// <returns>填充区域</returns>
+    public static RectD LetterBox(RectD dst, SizeD input)
+    {
+        var rect = RectD.Empty;
+
+        if (dst.Width == 0 || dst.Height == 0 || input.Width == 0 || input.Height == 0) {
+            return rect;
+        }
+
+        //宽高比, 数字越大说明越宽
+        var inputRatio = input.Width / input.Height;
+        var destRatio = dst.Width / dst.Height; 
+       
+        if (destRatio > inputRatio) {
+            // 输出区域更宽，使用列模式，输出区域两边冗余
+            rect.Height = dst.Height;
+            rect.Y = dst.Y;
+            rect.Width = rect.Height * inputRatio;
+            rect.X = dst.X + (dst.Width - rect.Width) / 2.0;
+        }
+        else {
+            // 输入区域更宽，使用行模式，输出区域上下冗余
+            rect.Width = dst.Width;
+            rect.X = dst.X;
+            rect.Height = rect.Width / inputRatio;
+            rect.Y = dst.Y + (dst.Height - rect.Height) / 2.0;
         }
         return rect;
     }

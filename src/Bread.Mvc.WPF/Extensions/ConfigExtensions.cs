@@ -1,6 +1,4 @@
-﻿using System.Drawing;
-using Bread.Utility;
-using Color = System.Windows.Media.Color;
+﻿using Color = System.Windows.Media.Color;
 
 namespace Bread.Mvc.WPF;
 

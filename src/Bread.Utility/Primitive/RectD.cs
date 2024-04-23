@@ -109,27 +109,12 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
         return new RectD(X * w, Y * h, Width * w, Height * h);
     }
 
-    public System.Drawing.Rectangle ToRectangle()
-    {
-        return new System.Drawing.Rectangle((int)X, (int)Y, (int)Width, (int)Height);
-    }
-
-    public System.Drawing.RectangleF ToRectangleF()
-    {
-        return new System.Drawing.RectangleF((float)X, (float)Y, (float)Width, (float)Height);
-    }
-
     public RectN ToRectN()
     {
         return new RectN((int)X, (int)Y, (int)Width, (int)Height);
     }
 
-    public static RectD FromRect(System.Drawing.Rectangle rc)
-    {
-        return new RectD(rc.X, rc.Y, rc.Width, rc.Height);
-    }
-
-    public static RectD FromRect(RectN rc)
+    public static RectD FromRectN(RectN rc)
     {
         return new RectD(rc.X, rc.Y, rc.Width, rc.Height);
     }
