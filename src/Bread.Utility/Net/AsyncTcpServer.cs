@@ -13,10 +13,16 @@ public class TcpClientState
 
     public NetworkStream Stream => Client.GetStream();
 
-    public TcpClientState(TcpClient tcpClient, byte[] buffer)
+    public DateTime LastReceivedTime { get; internal set; } = DateTime.MinValue;
+
+    public bool IsConnected => (DateTime.Now - LastReceivedTime).TotalMilliseconds < _timeout;
+
+    private int _timeout = 3000;
+    public TcpClientState(TcpClient tcpClient, byte[] buffer, int timeout)
     {
         this.Client = tcpClient;
         this.Buffer = buffer;
+        _timeout = timeout;
     }
 
     public void Close()
@@ -151,6 +157,9 @@ public class AsyncTcpServer : IDisposable
     /// </summary>
     public Encoding Encoding { get; set; }
 
+
+    public int Timeout { get; set; } = 3000;
+
     #endregion
 
     #region Server
@@ -215,22 +224,27 @@ public class AsyncTcpServer : IDisposable
     {
         if (!IsRunning) return;
 
-        var tcpListener = (TcpListener?)ar.AsyncState;
-        if (tcpListener == null) return;
+        try {
+            var tcpListener = (TcpListener?)ar.AsyncState;
+            if (tcpListener == null) return;
 
-        var tcpClient = tcpListener.EndAcceptTcpClient(ar);
+            var tcpClient = tcpListener.EndAcceptTcpClient(ar);
 
-        byte[] buffer = new byte[tcpClient.ReceiveBufferSize];
-        var internalClient = new TcpClientState(tcpClient, buffer);
-        lock (this.clients) {
-            this.clients.Add(internalClient);
-            RaiseClientConnected(tcpClient);
+            byte[] buffer = new byte[tcpClient.ReceiveBufferSize];
+            var internalClient = new TcpClientState(tcpClient, buffer, Timeout);
+            lock (this.clients) {
+                this.clients.Add(internalClient);
+                RaiseClientConnected(tcpClient);
+            }
+
+            var networkStream = internalClient.Stream;
+            networkStream.BeginRead(internalClient.Buffer, 0, internalClient.Buffer.Length, HandleDatagramReceived, internalClient);
+
+            tcpListener.BeginAcceptTcpClient(new AsyncCallback(HandleTcpClientAccepted), ar.AsyncState);
         }
-
-        var networkStream = internalClient.Stream;
-        networkStream.BeginRead(internalClient.Buffer, 0, internalClient.Buffer.Length, HandleDatagramReceived, internalClient);
-
-        tcpListener.BeginAcceptTcpClient(new AsyncCallback(HandleTcpClientAccepted), ar.AsyncState);
+        catch (Exception ex) {
+            Log.Exception(ex);
+        }
     }
 
     private void HandleDatagramReceived(IAsyncResult ar)
@@ -240,8 +254,14 @@ public class AsyncTcpServer : IDisposable
         var internalClient = (TcpClientState?)ar.AsyncState;
         if (internalClient == null) return;
 
-        if (internalClient.Client.Connected == false) return;
-        var networkStream = internalClient.Stream;
+        NetworkStream? networkStream = null;
+        try {
+            networkStream = internalClient.Stream;
+        }
+        catch (Exception) {
+            return;
+        }
+        if (networkStream == null) return;
 
         int numberOfReadBytes = 0;
         try {
@@ -264,6 +284,7 @@ public class AsyncTcpServer : IDisposable
             // received byte and trigger event notification
             byte[] receivedBytes = new byte[numberOfReadBytes];
             Buffer.BlockCopy(internalClient.Buffer, 0, receivedBytes, 0, numberOfReadBytes);
+            internalClient.LastReceivedTime = DateTime.Now;
             RaiseDatagramReceived(internalClient.Client, receivedBytes);
             RaisePlaintextReceived(internalClient.Client, receivedBytes);
 
@@ -339,15 +360,24 @@ public class AsyncTcpServer : IDisposable
         if (datagram == null)
             throw new ArgumentNullException("datagram");
 
-        tcpClient.GetStream().BeginWrite(
-          datagram, 0, datagram.Length, HandleDatagramWritten, tcpClient);
+        try {
+            tcpClient.GetStream().BeginWrite(
+                datagram, 0, datagram.Length, HandleDatagramWritten, tcpClient);
+        }
+        catch (Exception) {
+        }
     }
 
     private void HandleDatagramWritten(IAsyncResult ar)
     {
         var client = (TcpClient?)ar.AsyncState;
         if (client == null) return;
-        client.GetStream().EndWrite(ar);
+        try {
+            client.GetStream().EndWrite(ar);
+        }
+        catch (Exception) {
+
+        }
     }
 
     /// <summary>
@@ -367,9 +397,10 @@ public class AsyncTcpServer : IDisposable
     public void SendAll(byte[] datagram)
     {
         if (!IsRunning)
-            throw new InvalidProgramException("This TCP server has not been started.");
+            return;
 
         for (int i = 0; i < this.clients.Count; i++) {
+            if (clients[i].IsConnected == false) continue;
             Send(this.clients[i].Client, datagram);
         }
     }
@@ -381,7 +412,7 @@ public class AsyncTcpServer : IDisposable
     public void SendAll(string datagram)
     {
         if (!IsRunning)
-            throw new InvalidProgramException("This TCP server has not been started.");
+            return;
 
         SendAll(this.Encoding.GetBytes(datagram));
     }

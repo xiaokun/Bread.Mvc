@@ -24,6 +24,7 @@ public class AsyncState : INotifyPropertyChanged
     }
 }
 
+
 public interface IAsyncWorkItem
 {
     string Tag { get; }

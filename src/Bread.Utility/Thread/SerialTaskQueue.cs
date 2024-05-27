@@ -16,7 +16,7 @@ internal struct SerialTaskQueueAction
 }
 
 /// <summary>
-/// 串行任务队列
+/// 串行任务队列 <br/>
 /// 任务在单线程中按添加顺序依次执行
 /// </summary>
 public class SerialTaskQueue : IDisposable

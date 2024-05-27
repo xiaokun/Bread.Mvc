@@ -1,8 +1,10 @@
 ﻿using System.Collections.ObjectModel;
-using Bread.Utility.IO;
 
 namespace Bread.Utility.Threading;
 
+/// <summary>
+/// 多个异步任务并行执行，可设置最大并行执行数量
+/// </summary>
 public class AsyncWorkQueue : IDisposable
 {
     public event Action<Exception>? Interrupted;

@@ -2,6 +2,9 @@
 
 namespace Bread.Utility.Threading;
 
+/// <summary>
+/// 用于循环重复执行单个任务
+/// </summary>
 public class CycleTaskThread : IDisposable
 {
     volatile bool _isRunning = false;
