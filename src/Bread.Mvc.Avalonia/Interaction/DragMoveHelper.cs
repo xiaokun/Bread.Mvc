@@ -112,3 +112,19 @@ public class DragMoveHelper
 
 
 }
+
+
+public static class DragMoveExtension
+{
+    public static void AttachDragMove(this Control v)
+    {
+        v.PointerPressed += (s, e) => {
+            if (e.GetCurrentPoint(v).Properties.IsLeftButtonPressed == false) return;
+            var top = TopLevel.GetTopLevel(v);
+            if (top is Window w && w != null) {
+                w.BeginMoveDrag(e);
+            }
+        };
+    }
+}
+

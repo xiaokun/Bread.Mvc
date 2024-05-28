@@ -145,7 +145,7 @@ public class AsyncTcpClient : IDisposable
     /// <param name="remotePort">远端服务器端口</param>
     /// <param name="localEP">本地客户端终结点</param>
     public AsyncTcpClient(
-      IPAddress[] remoteIPAddresses, int remotePort, IPEndPoint localEP)
+      IPAddress[] remoteIPAddresses, int remotePort, IPEndPoint? localEP)
     {
         Addresses = remoteIPAddresses;
         Port = remotePort;
@@ -209,7 +209,7 @@ public class AsyncTcpClient : IDisposable
             _retries = 0;
         }
         catch (Exception ex) {
-            Log.Exception(ex);
+           
             if (_retries > 0) {
                 Log.Debug(string.Format(CultureInfo.InvariantCulture,
                   "Connect to server with retry {0} failed.", _retries));
