@@ -1,8 +1,9 @@
-﻿using Bread.Utility.IO;
+﻿using System.Drawing;
+using Bread.Utility.IO;
 
 namespace Bread.Utility;
 
-public class VideoHelper
+public static class VideoHelper
 {
     public static void ParseFrameRate(double frameRate, out int FPS, out bool isNtsc)
     {
@@ -58,7 +59,7 @@ public class VideoHelper
     /// <param name="dst">目标区域矩形</param>
     /// <param name="input">输入矩形尺寸</param>
     /// <returns>填充区域</returns>
-    public RectN LetterBox(RectN dst, SizeN input)
+    public RectN LetterBox(this RectN dst, SizeN input)
     {
         RectN rect = RectN.Empty;
 
@@ -93,7 +94,7 @@ public class VideoHelper
     /// <param name="dst">目标区域矩形</param>
     /// <param name="input">输入矩形尺寸</param>
     /// <returns>填充区域</returns>
-    public static RectD LetterBox(RectD dst, SizeD input)
+    public static RectD LetterBox(this RectD dst, SizeD input)
     {
         var rect = RectD.Empty;
 

@@ -79,6 +79,15 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
         return true;
     }
 
+    public bool Contains(PointD p)
+    {
+        if (p.X < X) return false;
+        if (p.X > X + Width) return false;
+        if (p.Y < Y) return false;
+        if (p.Y > Y + Height) return false;
+        return true;
+    }
+
     public RectD Clone()
     {
         return new RectD(X, Y, Width, Height);
