@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 
 namespace Bread.Mvc.Avalonia;
 
@@ -142,4 +143,37 @@ public static class AvaloniaHelper
         return new FormattedText(content, Thread.CurrentThread.CurrentCulture, FlowDirection.LeftToRight, typeface, fontsize, brush);
     }
 
+
+    public static async Task<string> OpenFile(this TopLevel top, string caption, bool allowMultiple, string filter, params string[] exts)
+    {
+        var options = new FilePickerOpenOptions() {
+            Title = caption,
+            AllowMultiple = allowMultiple,
+            FileTypeFilter = [new FilePickerFileType(filter) {
+                Patterns = exts
+            }]
+        };
+
+        try {
+            var files = await top.StorageProvider.OpenFilePickerAsync(options);
+            if (files.Count == 0) return string.Empty;
+
+            var path = files[0].TryGetLocalPath();
+            if (path == null) return string.Empty;
+
+            return path;
+        }
+        catch (Exception ex) {
+            Log.Exception(ex);
+            return string.Empty;
+        }
+    }
+
+
+    public static Task<string> OpenFile(this Visual v, string caption, bool allowMultiple, string filter, params string[] exts)
+    {
+        var win = TopLevel.GetTopLevel(v);
+        if (win == null) return Task.FromResult(string.Empty);
+        return OpenFile(win, caption, allowMultiple, filter, exts);
+    }
 }

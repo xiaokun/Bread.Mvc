@@ -5,7 +5,7 @@ using SkiaSharp;
 
 namespace Bread.Mvc.Avalonia;
 
-public static class Extensions
+public static class PrimitiveHelper
 {
     public static Color ToAvalonia(this SKColor color)
     {
