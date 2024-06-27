@@ -1,0 +1,32 @@
+{
+    "postTitle": "Programming",
+    "language": "C#",
+    "author": {
+        "firstName": "Nick ",
+        "lastName ": "Carter"
+    },
+    "publishedAt": "2019-10-22T20:50:21.000Z",
+    "wordCount": 13435,
+    "address": [
+        {
+            "city": "hubei-xiangyang",
+            "zone": "xiangcheng",
+            "street": "tanxi",
+            "detail": "shanshuitiancheng-9#503",
+            "other": {
+                "debug": true
+            }
+        },
+        {
+            "city": "beijing",
+            "zone": "chaoyang",
+            "street": "nanjing",
+            "detail": "fengzeyuan-11#1601",
+            "other": {
+                "debug": false
+            }
+        }
+    ],
+    "isoriginal": true,
+    "tags": [ "C#", "JSON API", ".NET Core" ]
+}
