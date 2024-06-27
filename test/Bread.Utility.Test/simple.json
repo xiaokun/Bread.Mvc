@@ -15,7 +15,9 @@
             "detail": "shanshuitiancheng-9#503",
             "other": {
                 "debug": true
-            }
+            },
+            "menmber": [ "xxxxx", "6666", "======", "2222" ],
+            "checked": [ true, true, false, false, true]
         },
         {
             "city": "beijing",
@@ -24,7 +26,9 @@
             "detail": "fengzeyuan-11#1601",
             "other": {
                 "debug": false
-            }
+            },
+            "menmber": [ "dfefe", "444", "----", "777" ],
+            "checked": [false, true, true, false, false]
         }
     ],
     "isoriginal": true,

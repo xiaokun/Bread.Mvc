@@ -59,7 +59,7 @@ public static class VideoHelper
     /// <param name="dst">目标区域矩形</param>
     /// <param name="input">输入矩形尺寸</param>
     /// <returns>填充区域</returns>
-    public RectN LetterBox(this RectN dst, SizeN input)
+    public static RectN LetterBox(this RectN dst, SizeN input)
     {
         RectN rect = RectN.Empty;
 
