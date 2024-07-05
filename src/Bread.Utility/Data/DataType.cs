@@ -82,11 +82,3 @@ public enum InfoType
     Fatal,
     Ask
 }
-
-public enum Role : int
-{
-    Unknow = 0x00,
-    Teacher = 0x01,// 老师
-    Assist = 0x02,//助教
-    Student = 0x04,// 学生
-};

@@ -86,5 +86,48 @@ public static class DataExtensions
         }
     }
 
+
+    public static Dictionary<TKey, TValue> TryAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
+      where TKey : notnull
+    {
+        if (dict.ContainsKey(key) == false)
+            dict.Add(key, value);
+        return dict;
+    }
+
+    public static Dictionary<TKey, TValue> AddOrUpdate<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
+        where TKey : notnull
+    {
+        if (dict.ContainsKey(key) == false)
+            dict.Add(key, value);
+        else {
+            dict[key] = value;
+        }
+        return dict;
+    }
+
+    /// <summary>
+    /// 获取与指定的键相关联的值，如果没有则返回输入的默认值
+    /// </summary>
+    public static TValue GetValue<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue defaultValue)
+        where TKey : notnull
+    {
+        return dict.ContainsKey(key) ? dict[key] : defaultValue;
+    }
+
+    /// <summary>
+    /// 向字典中批量添加键值对
+    /// </summary>
+    /// <param name="replaceExisted">如果已存在，是否替换</param>
+    public static Dictionary<TKey, TValue> AddRange<TKey, TValue>(this Dictionary<TKey, TValue> dict, IEnumerable<KeyValuePair<TKey, TValue>> values, bool replaceExisted)
+    where TKey : notnull
+    {
+        foreach (var item in values) {
+            if (dict.ContainsKey(item.Key) == false || replaceExisted)
+                dict[item.Key] = item.Value;
+        }
+        return dict;
+    }
+
 }
 
