@@ -15,7 +15,7 @@ public static class Algorithms
     /// 折半迭代，二分法迭代
     /// </summary>
     /// <param name="action">0：命中；1：在后面找； -1：在前面找</param>
-    /// <returns></returns>
+    /// <returns>0：命中；-1：未命中</returns>
     public static int HalfFind(int count, Func<int, int> action)
     {
         int end = count;
