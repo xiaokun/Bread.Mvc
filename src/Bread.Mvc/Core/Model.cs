@@ -1,9 +1,11 @@
 ﻿using System.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace Bread.Mvc;
 
 public abstract class Model : INotifyPropertyChanged
 {
+    [JsonIgnore]
     public bool IsDataChanged { get; set; } = false;
 
     public event PropertyChangedEventHandler? PropertyChanged;
