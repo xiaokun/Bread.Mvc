@@ -6,6 +6,21 @@ using Avalonia.Platform.Storage;
 
 namespace Bread.Mvc.Avalonia;
 
+/// <summary>
+/// 文件过滤描述符
+/// </summary>
+/// <param name="Name">显示在系统文件管理器的过滤标题，例如： Adobe Premiere Pro Xml 序列 （*.xml）</param>
+/// <param name="Exts">实际需要过滤的文件格式, 例如 *.xml </param>
+public record class FileFilter(string Name, string[] Exts)
+{
+    public FilePickerFileType ToFilter()
+    {
+        return new FilePickerFileType(Name) {
+            Patterns = Exts
+        };
+    }
+}
+
 public static class AvaloniaHelper
 {
     public static T? FindAncestor<T>(this StyledElement control) where T : AvaloniaObject
@@ -93,8 +108,7 @@ public static class AvaloniaHelper
             throw new ArgumentException("rawUri must start with avares://");
         }
 
-        var asset = AssetLoader.Open(new Uri(rawUri));
-        if (asset == null) throw new EntryPointNotFoundException(rawUri);
+        var asset = AssetLoader.Open(new Uri(rawUri)) ?? throw new EntryPointNotFoundException(rawUri);
         var obj = Activator.CreateInstance(typeof(T), asset);
         if (obj == null) throw new Exception($"Create instance({nameof(T)}) is failed.");
         var t = obj as T;
@@ -143,19 +157,32 @@ public static class AvaloniaHelper
         return new FormattedText(content, Thread.CurrentThread.CurrentCulture, FlowDirection.LeftToRight, typeface, fontsize, brush);
     }
 
-
-    public static async Task<string> OpenFile(this TopLevel top, string caption, bool allowMultiple, string filter, params string[] exts)
+    /// <summary>
+    /// 打开文件管理器，并选择一个文件夹
+    /// </summary>
+    /// <param name="v">窗体中的任一控件</param>
+    /// <param name="caption">文件管理器标题</param>
+    /// <param name="initFolder">打开管理器的初始目录</param>
+    /// <returns></returns>
+    public static async Task<string> PickFolder(this Visual v, string caption, string? initFolder = null)
     {
-        var options = new FilePickerOpenOptions() {
+        var win = TopLevel.GetTopLevel(v);
+        if (win == null) return string.Empty;
+
+        IStorageFolder? folder = null;
+        if (string.IsNullOrWhiteSpace(initFolder) == false) {
+            folder = await win.StorageProvider.TryGetFolderFromPathAsync(initFolder);
+        }
+
+        var options = new FolderPickerOpenOptions() {
             Title = caption,
-            AllowMultiple = allowMultiple,
-            FileTypeFilter = [new FilePickerFileType(filter) {
-                Patterns = exts
-            }]
+            AllowMultiple = false,
+            SuggestedStartLocation = folder,
         };
 
         try {
-            var files = await top.StorageProvider.OpenFilePickerAsync(options);
+            var storage = win.StorageProvider;
+            var files = await storage.OpenFolderPickerAsync(options);
             if (files.Count == 0) return string.Empty;
 
             var path = files[0].TryGetLocalPath();
@@ -170,10 +197,93 @@ public static class AvaloniaHelper
     }
 
 
-    public static Task<string> OpenFile(this Visual v, string caption, bool allowMultiple, string filter, params string[] exts)
+    /// <summary>
+    /// 打开文件对话框，并选择一个文件, 使用方法如下：<br/>
+    /// var path = await v.PickFile("打开媒体文件", [<br/>
+    ///        new ("视频文件", ["*.mp4", "*.mov", "*.mkv", "*.avi", "*.wmv"]),<br/>
+    ///        new ("音频文件", ["*.mp3", "*.wav", "*.aac", "*.ape", "*.flac", "*.wma"]),<br/>
+    ///        new ("所有文件", ["*.*"])]);<br/>
+    /// </summary>
+    /// <param name="v">窗体中的任一控件</param>
+    /// <param name="caption">文件对话框标题</param>
+    /// <param name="flters">过滤器组</param>
+    /// <returns></returns>
+    public static async Task<string> PickFile(this Visual v, string caption, FileFilter[] flters)
     {
         var win = TopLevel.GetTopLevel(v);
-        if (win == null) return Task.FromResult(string.Empty);
-        return OpenFile(win, caption, allowMultiple, filter, exts);
+        if (win == null) return string.Empty;
+
+        var list = new List<FilePickerFileType>();
+        foreach (var f in flters) {
+            list.Add(f.ToFilter());
+        }
+        var options = new FilePickerOpenOptions() {
+            Title = caption,
+            AllowMultiple = false,
+            FileTypeFilter = list,
+        };
+
+        try {
+            var storage = win.StorageProvider;
+            var files = await storage.OpenFilePickerAsync(options);
+            if (files.Count == 0) return string.Empty;
+
+            var path = files[0].TryGetLocalPath();
+            if (path == null) return string.Empty;
+
+            return path;
+        }
+        catch (Exception ex) {
+            Log.Exception(ex);
+            return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// 打开文件对话框，并选择一个文件保存位置
+    /// </summary>
+    /// <param name="v">窗体中的任一控件</param>
+    /// <param name="caption">文件对话框标题</param>
+    /// <param name="flters">过滤器组</param>
+    /// <param name="initFileName">缺省文件名</param>
+    /// <param name="initFolder">打开管理器的初始目录</param>
+    /// <returns></returns>
+    public static async Task<string> SaveFile(this Visual v, string caption, FileFilter[] flters, string? initFileName = null, string? initFolder = null)
+    {
+        var win = TopLevel.GetTopLevel(v);
+        if (win == null) return string.Empty;
+
+        var list = new List<FilePickerFileType>();
+        foreach (var f in flters) {
+            list.Add(f.ToFilter());
+        }
+
+        IStorageFolder? folder = null;
+        if (string.IsNullOrWhiteSpace(initFolder) == false) {
+            folder = await win.StorageProvider.TryGetFolderFromPathAsync(initFolder);
+        }
+
+        var options = new FilePickerSaveOptions() {
+            Title = caption,
+            ShowOverwritePrompt = true,
+            FileTypeChoices = list,
+            SuggestedFileName = initFileName,
+            SuggestedStartLocation = folder
+        };
+
+        try {
+            var storage = win.StorageProvider;
+            var file = await storage.SaveFilePickerAsync(options);
+            if (file == null) return string.Empty;
+
+            var path = file.TryGetLocalPath();
+            if (path == null) return string.Empty;
+
+            return path;
+        }
+        catch (Exception ex) {
+            Log.Exception(ex);
+            return string.Empty;
+        }
     }
 }
