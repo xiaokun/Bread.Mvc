@@ -80,6 +80,46 @@ public static class AvaloniaHelper
         }
     }
 
+    public static void SetCheck(this StyledElement se, bool ischecked)
+    {
+        if (ischecked) {
+            if (se.Classes.Contains("unchecked")) {
+                se.Classes.Remove("unchecked");
+            }
+            if (se.Classes.Contains("checked") == false) {
+                se.Classes.Add("checked");
+            }
+        }
+        else {
+            if (se.Classes.Contains("checked")) {
+                se.Classes.Remove("checked");
+            }
+            if (se.Classes.Contains("unchecked") == false) {
+                se.Classes.Add("unchecked");
+            }
+        }
+    }
+
+    public static void SetYes(this StyledElement se, bool yes)
+    {
+        if (yes) {
+            if (se.Classes.Contains("no")) {
+                se.Classes.Remove("no");
+            }
+            if (se.Classes.Contains("yes") == false) {
+                se.Classes.Add("yes");
+            }
+        }
+        else {
+            if (se.Classes.Contains("yes")) {
+                se.Classes.Remove("yes");
+            }
+            if (se.Classes.Contains("no") == false) {
+                se.Classes.Add("no");
+            }
+        }
+    }
+
 
     public static Color FindColor(this Control ctr, string key)
     {

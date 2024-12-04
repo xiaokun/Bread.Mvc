@@ -86,14 +86,14 @@ public static class StringHelper
         return true;
     }
 
-    public static string? IfNullOrEmpty(this string? str, string? value)
+    public static string IfNullOrEmpty(this string? str, string value)
     {
         if (str is null) return value;
         if (str.Length == 0) return value;
         return str;
     }
 
-    public static string? IfNullOrWhiteSpace(this string? str, string? value)
+    public static string IfNullOrWhiteSpace(this string? str, string value)
     {
         if (str is null) return value;
         if (str.Length == 0) return value;

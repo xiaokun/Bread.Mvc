@@ -144,21 +144,22 @@ public class SerialTaskQueue : IDisposable
         //semaphore.Release();
     }
 
-    public async void Stop()
+    public void Stop(int timeout = 1000)
     {
         if (!_isStarted) return;
         _isStarted = false;
 
-        await Task.Run(() => {
-            try {
-                _isCanceled = true;
-                _cancelEvent.WaitOne();
-                //Log.Info($"{nameof(SerialTaskQueue)}:{_moduleName} stop", "[UTL]");
+        try {
+            _isCanceled = true;
+            var success = _cancelEvent.WaitOne(timeout);
+            if(success == false) {
+                Log.Error($"{nameof(SerialTaskQueue)}:{_moduleName} stop timeout", "[UTL]");
             }
-            catch (Exception) {
-                //Log.Error(ex.ToString());
-            }
-        });
+            //Log.Info($"{nameof(SerialTaskQueue)}:{_moduleName} stop", "[UTL]");
+        }
+        catch (Exception ex) {
+            Log.Error(ex.ToString());
+        }
     }
 
     protected virtual void Dispose(bool disposing)
