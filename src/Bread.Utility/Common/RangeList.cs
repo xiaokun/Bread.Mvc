@@ -2,7 +2,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 
-namespace Bread.Mvc;
+namespace Bread.Utility;
 
 public class RangeList<T> : ObservableCollection<T>
 {

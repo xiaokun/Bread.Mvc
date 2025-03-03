@@ -1,6 +1,4 @@
-﻿using System.Threading;
-
-namespace Bread.Mvc;
+﻿namespace Bread.Mvc;
 
 public class AsyncCommandBase
 {

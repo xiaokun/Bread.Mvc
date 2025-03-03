@@ -2,7 +2,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 
-namespace Bread.Mvc;
+namespace Bread.Utility;
 
 public class ObservableConcurrentDictionary<TValue> : ConcurrentDictionary<string, TValue>, INotifyCollectionChanged, INotifyPropertyChanged
         where TValue : class, new()
