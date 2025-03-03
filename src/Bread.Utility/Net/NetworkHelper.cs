@@ -3,7 +3,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 
-namespace Bread.Utility.Net;
+namespace Bread.Utility;
 
 public class NetworkHelper
 {

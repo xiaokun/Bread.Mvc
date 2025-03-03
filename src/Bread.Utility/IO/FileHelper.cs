@@ -2,7 +2,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Bread.Utility.IO;
+namespace Bread.Utility;
 
 public class FileHelper
 {

@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace Bread.Utility.IO;
+namespace Bread.Utility;
 
 public enum LogFilter : int
 {

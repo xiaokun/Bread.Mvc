@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 
-namespace Bread.Utility.Threading;
+namespace Bread.Utility;
 
 /// <summary>
 /// 多个异步任务并行执行，可设置最大并行执行数量

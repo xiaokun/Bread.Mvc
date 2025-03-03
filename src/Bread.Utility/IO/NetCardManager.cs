@@ -1,7 +1,7 @@
 ﻿using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 
-namespace Bread.Utility.IO;
+namespace Bread.Utility;
 
 public class Netcard
 {

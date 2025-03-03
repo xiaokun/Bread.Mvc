@@ -1,4 +1,4 @@
-﻿namespace Bread.Utility.Net;
+﻿namespace Bread.Utility;
 
 public class MimeHelper
 {

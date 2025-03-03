@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace Bread.Utility.IO;
+namespace Bread.Utility;
 
 public class ProcessHelper
 {
@@ -46,6 +46,7 @@ public class ProcessHelper
         p.Start();
         return p;
     }
+
 
     public static string ShellCmd(params string[] paras)
     {

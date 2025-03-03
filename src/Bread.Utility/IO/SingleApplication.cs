@@ -1,13 +1,13 @@
-﻿namespace Bread.Utility.IO;
+﻿namespace Bread.Utility;
 
-public class ApplicationInstance : IDisposable
+public class SingleApplication : IDisposable
 {
-    public static ApplicationInstance Instance { get; private set; } = new ApplicationInstance();
+    public static SingleApplication Instance { get; private set; } = new SingleApplication();
 
     protected Mutex? _mutex = null;
     private bool disposedValue = false;
 
-    private ApplicationInstance()
+    private SingleApplication()
     {
     }
 
@@ -55,7 +55,7 @@ public class ApplicationInstance : IDisposable
         }
     }
 
-    ~ApplicationInstance()
+    ~SingleApplication()
     {
         Dispose(disposing: false);
     }

@@ -1,7 +1,7 @@
 ﻿using System.IO.Compression;
 using System.Text;
 
-namespace Bread.Utility.IO;
+namespace Bread.Utility;
 
 /// <summary>  
 /// 压缩文本、字节或者文件的压缩辅助类  

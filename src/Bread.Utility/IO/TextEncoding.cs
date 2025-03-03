@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace Bread.Utility.IO;
+namespace Bread.Utility;
 
 /// <summary> 
 /// 获取文件的编码格式 

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace Bread.Utility.Threading;
+namespace Bread.Utility;
 
 public class AsyncState : INotifyPropertyChanged
 {

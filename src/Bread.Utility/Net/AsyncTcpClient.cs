@@ -2,9 +2,8 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using Bread.Utility.IO;
 
-namespace Bread.Utility.Net;
+namespace Bread.Utility;
 
 /// <summary>
 /// 异步TCP客户端

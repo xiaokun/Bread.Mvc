@@ -1,4 +1,4 @@
-﻿namespace Bread.Utility.IO;
+﻿namespace Bread.Utility;
 
 public static class RemovableDevcie
 {

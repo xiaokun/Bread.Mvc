@@ -1,6 +1,6 @@
 ﻿using System.Net;
 
-namespace Bread.Utility.Net;
+namespace Bread.Utility;
 
 public class IPAddress2 : IEquatable<IPAddress2>
 {

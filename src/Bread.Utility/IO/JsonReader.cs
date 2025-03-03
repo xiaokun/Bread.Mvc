@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using System.Text.Json;
 
-namespace Bread.Utility.IO;
+namespace Bread.Utility;
 
 class JsonNode
 {

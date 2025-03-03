@@ -1,7 +1,6 @@
 ﻿using System.Collections.Concurrent;
-using Bread.Utility.IO;
 
-namespace Bread.Utility.Threading;
+namespace Bread.Utility;
 
 internal struct SerialTaskQueueAction
 {

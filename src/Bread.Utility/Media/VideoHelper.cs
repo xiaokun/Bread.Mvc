@@ -1,7 +1,4 @@
-﻿using System.Drawing;
-using Bread.Utility.IO;
-
-namespace Bread.Utility;
+﻿namespace Bread.Utility;
 
 public static class VideoHelper
 {
