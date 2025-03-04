@@ -1,4 +1,5 @@
-﻿using Color = System.Windows.Media.Color;
+﻿using Bread.Utility;
+using Color = System.Windows.Media.Color;
 
 namespace Bread.Mvc.WPF;
 
@@ -38,7 +39,7 @@ public static class ConfigExtensions
     //    return b;
     //}
 
-    public static void Load(this Config config, string group, string key, Action<Color> action)
+    public static void Load(this INIConfig config, string group, string key, Action<Color> action)
     {
         var strValue = config[group, key];
         if (string.IsNullOrWhiteSpace(strValue)) return;
@@ -57,7 +58,7 @@ error:
 
     //{Width=0, Height=0}
     //{Width=100, Height=50}
-    public static void Load(this Config config, string group, string key, Action<Size> action)
+    public static void Load(this INIConfig config, string group, string key, Action<Size> action)
     {
         var strValue = config[group, key];
         if (string.IsNullOrWhiteSpace(strValue)) return;
@@ -89,7 +90,7 @@ error:
     }
 
     //{X=20, Y=20, Width=100, Height=50}
-    public static void Load(this Config config, string group, string key, Action<Rectangle> action)
+    public static void Load(this INIConfig config, string group, string key, Action<Rectangle> action)
     {
 
         var strValue = config[group, key];

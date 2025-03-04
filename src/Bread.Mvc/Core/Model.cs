@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Text.Json.Serialization;
+using Bread.Utility;
 
 namespace Bread.Mvc;
 
@@ -16,9 +17,9 @@ public abstract class Model : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
-    public virtual void LoadFrom(Config config) { }
+    public virtual void LoadFrom(INIConfig config) { }
 
-    public virtual void SaveTo(Config config) { }
+    public virtual void SaveTo(INIConfig config) { }
 
     public virtual void Clear() { }
 }
