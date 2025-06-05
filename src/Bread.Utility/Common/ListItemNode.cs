@@ -1,4 +1,4 @@
-﻿namespace Bread.Mvc;
+﻿namespace Bread.Utility;
 
 public class ListItemNode<T>
 {
