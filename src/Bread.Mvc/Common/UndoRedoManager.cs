@@ -1,4 +1,4 @@
-﻿namespace Bread.Mvc;
+namespace Bread.Mvc;
 
 public static class UndoCommands
 {
