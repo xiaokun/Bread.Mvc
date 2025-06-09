@@ -1,4 +1,4 @@
-﻿using ZeroIoC;
+using ZeroIoC;
 
 namespace Bread.Mvc;
 
@@ -14,7 +14,7 @@ public partial class IoCResolver : ZeroIoCContainer
         builder.AddSingleton<UndoRedoController>();
     }
 
-    public void End()
+    internal void End()
     {
         foreach (var type in Resolvers.Keys) {
             if (type.IsSubclassOf(typeof(Controller))) {
