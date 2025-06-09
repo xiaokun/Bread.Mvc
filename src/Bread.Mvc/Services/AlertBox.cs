@@ -1,17 +1,27 @@
-﻿namespace Bread.Mvc;
+namespace Bread.Mvc;
 
 /// <summary>
 /// 弹出提示信息，自动消失，可弹出多个
 /// </summary>
 public interface IAlertBox
 {
-    void ShowInfo(string msg, TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
+    void ShowInfo(string msg, string title = "消息", string id = "",
+             TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
 
-    void ShowSuccess(string msg, TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
+    void ShowSuccess(string msg, string title = "成功", string id = "",
+       TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
 
-    void ShowWarning(string msg, TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
+    void ShowWarning(string msg, string title = "警告", string id = "",
+       TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
 
-    void ShowError(string msg, TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
+    void ShowError(string msg, string title = "错误", string id = "",
+       TimeSpan? expirationTime = null, Action? onClick = null, Action? onClose = null);
+
+    /// <summary>
+    /// 关闭标记为 id 的 AlertBox
+    /// </summary>
+    /// <param name="id"></param>
+    void Close(string id);
 }
 
 
@@ -26,33 +36,32 @@ public class AlertBox
         try { _box = IoC.Get<IAlertBox>(); } catch { }
     }
 
-    public void Info(string msg, TimeSpan? time = null,
+    public void Info(string msg, string title = "消息", string id = "", TimeSpan? time = null,
         Action? onClick = null, Action? onClose = null)
     {
-        _box?.ShowInfo(msg, time ?? TimeSpan.FromSeconds(3), onClick, onClose);
+        _box?.ShowInfo(msg, title, id, time ?? TimeSpan.FromSeconds(3), onClick, onClose);
     }
 
-    public void Success(string msg, TimeSpan? time = null,
+    public void Success(string msg, string title = "成功", string id = "", TimeSpan? time = null,
         Action? onClick = null, Action? onClose = null)
     {
-        _box?.ShowSuccess(msg, time ?? TimeSpan.FromSeconds(3), onClick, onClose);
+        _box?.ShowSuccess(msg, title, id, time ?? TimeSpan.FromSeconds(3), onClick, onClose);
     }
 
-    public void Warning(string msg, TimeSpan? time = null,
+    public void Warning(string msg, string title = "警告", string id = "", TimeSpan? time = null,
         Action? onClick = null, Action? onClose = null)
     {
-        _box?.ShowWarning(msg, time ?? TimeSpan.FromSeconds(5), onClick, onClose);
+        _box?.ShowWarning(msg, title, id, time ?? TimeSpan.FromSeconds(5), onClick, onClose);
     }
 
-    public void Error(string msg, TimeSpan? time = null,
+    public void Error(string msg, string title = "错误", string id = "", TimeSpan? time = null,
         Action? onClick = null, Action? onClose = null)
     {
-        _box?.ShowError(msg, time ?? TimeSpan.FromMinutes(1), onClick, onClose);
+        _box?.ShowError(msg, title, id, time ?? TimeSpan.FromMinutes(1), onClick, onClose);
     }
 
-    public void Fatal(string msg, TimeSpan? time = null,
-        Action? onClick = null, Action? onClose = null)
+    public void Cloase(string id)
     {
-        _box?.ShowError(msg, time ?? TimeSpan.MaxValue, onClick, onClose);
+        _box?.Close(id);
     }
 }
