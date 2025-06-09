@@ -1,4 +1,4 @@
-﻿namespace Bread.Utility;
+namespace Bread.Utility;
 
 public static class VideoHelper
 {
@@ -225,7 +225,7 @@ public static class VideoHelper
     /// </summary>
     /// <param name="path"></param>
     /// <returns></returns>
-    public static long GetDuration(string path)
+    public static long GetDurationByFFmpeg(string path)
     {
         try {
             if (!System.IO.File.Exists(path)) return 0;
