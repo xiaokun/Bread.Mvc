@@ -60,7 +60,7 @@ public class AlertBox
         _box?.ShowError(msg, title, id, time ?? TimeSpan.FromMinutes(1), onClick, onClose);
     }
 
-    public void Cloase(string id)
+    public void Close(string id)
     {
         _box?.Close(id);
     }
