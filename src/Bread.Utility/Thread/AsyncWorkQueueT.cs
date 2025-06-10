@@ -34,13 +34,13 @@ public class AsyncWorkQueue<T> : IDisposable
         _thread.Start();
     }
 
-    private Func<bool> _enableActor = null;
+    private Func<bool>? _enableActor = null;
     public void SetEnable(Func<bool> enableActor)
     {
         _enableActor = enableActor;
     }
 
-    public void QueueWork(T item, Action<IList<T>> filter = null)
+    public void QueueWork(T item, Action<IList<T>>? filter = null)
     {
         if (_isClosed) throw new InvalidOperationException("thread has exited.");
 
@@ -164,15 +164,6 @@ public class AsyncWorkQueue<T> : IDisposable
 
         _isClosing = false;
         _isClosed = true;
-
-        try {
-            if (_thread.IsAlive) {
-                _thread.Abort();
-            }
-        }
-        finally {
-            _thread = null;
-        }
     }
 
 
@@ -237,7 +228,6 @@ public class AsyncWorkQueue<T> : IDisposable
             Log.Error($"任务队列异常退出，{ex.Message}");
             Log.Exception(ex);
         }
-        _thread = null;
         _isClosed = true;
     }
 
@@ -247,18 +237,9 @@ public class AsyncWorkQueue<T> : IDisposable
     protected virtual void Dispose(bool disposing)
     {
         if (!disposedValue) {
-
             Close();
-
-            if (disposing) {
-                _items = null;
-                _itemsLocker = null;
-            }
-
             _waitTaskEvent.Dispose();
             _waitForCloseEvent.Dispose();
-            _waitTaskEvent = null;
-            _waitForCloseEvent = null;
             disposedValue = true;
         }
     }
