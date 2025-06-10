@@ -1,4 +1,4 @@
-﻿namespace Bread.Utility;
+namespace Bread.Utility;
 
 public struct SizeD
 {
@@ -9,6 +9,8 @@ public struct SizeD
     public double W => Width;
 
     public double H => Height;
+
+    public static SizeD Empty { get; } = new(0, 0);
 
     public SizeD(double w, double h)
     {
@@ -31,6 +33,10 @@ public struct SizeN
     public int W => Width;
 
     public int H => Height;
+
+    public bool IsEmpty => Width == 0 || Height == 0;
+
+    public static SizeN Empty { get; } = new(0, 0);
 
     public SizeN(int w, int h)
     {
