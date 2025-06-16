@@ -1,5 +1,3 @@
-﻿using System.Buffers.Binary;
-using System.Numerics;
 using System.Text;
 
 namespace Bread.Utility;
@@ -128,6 +126,49 @@ public static class INIConfigExtension
             Log.Error($"convert value {content ?? "null"} from [{group}]:{key} to type {nameof(T)} failed.");
             Log.Exception(ex);
         }
+    }
+
+    /// <summary>
+    /// parser (x1,y1)|(x2,y2)|(x3,y3)|(x4,y4) into point[4]
+    /// </summary>
+    /// <param name="strValue"></param>
+    /// <param name="action"></param>
+    public static void Load(this INIConfig config, string group, string key, Action<PointD[]> action)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        var strValue = string.IsNullOrEmpty(group) ? config[key] : config[group, key];
+        if (string.IsNullOrWhiteSpace(strValue)) return;
+
+        if (strValue.Length < 23) goto error;
+
+        string[] values = strValue.Split('|');
+        if (values == null || values.Length != 4) goto error;
+
+        PointD[] points = new PointD[4];
+
+        try {
+            for (int i = 0; i < 4; i++) {
+                var str = values[i].TrimStart('(').TrimEnd(')').Split(',');
+                if (str.Length != 2) goto error;
+                if (float.TryParse(str[0], out float x)) {
+                    if (float.TryParse(str[1], out float y)) {
+                        points[i] = new PointD(x, y);
+                        continue;
+                    }
+                }
+                goto error;
+            }
+        }
+        catch (Exception ex) {
+            Log.Exception(ex);
+            goto error;
+        }
+
+        action(points);
+        return;
+
+error:
+        throw new InvalidProgramException($"未能正确解析ini文件中的 Rectangle 类型参数: {strValue}");
     }
 
     #region List
