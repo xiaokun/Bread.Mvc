@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Bread.Utility;
 
@@ -31,6 +31,8 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
     public int H => Height;
 
     public SizeN Size => new SizeN(Width, Height);
+
+    public bool IsEmpty => Width == 0 || Height == 0;
 
     public RectN()
     {
