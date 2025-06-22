@@ -10,7 +10,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="Bread.Mvc" Version="1.5.3" />
+	  <PackageReference Include="Bread.Mvc" Version="1.5.4" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -18,5 +18,9 @@
 	    <Pack>True</Pack>
 	    <PackagePath>\</PackagePath>
 	  </None>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\Bread.Utility\Bread.Utility.csproj" />
 	</ItemGroup>
 </Project>
