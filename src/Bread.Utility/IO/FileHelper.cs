@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+using System;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -77,10 +78,19 @@ public class FileHelper
 
     public static string GetReadableSizeString(long bytes)
     {
-        double kb = bytes * 1.0 / 1024;
-        if (kb >= 1024 * 1024) return (kb / 1024 / 1024).ToString("f2") + " GB";
-        if (kb >= 1024) return (kb / 1024).ToString("f2") + " MB";
-        return kb.ToString("f2") + " KB";
+        if(bytes >= 1024L * 1024 * 1024 * 1024) {
+            return ((double)bytes / 1024.0 / 1024.0 / 1024.0 / 1024.0).ToString("f2") + " TB";
+        }
+        if (bytes >= 1024 * 1024 * 1024) {
+            return ((double)bytes / 1024.0 / 1024.0 / 1024.0).ToString("f2") + " GB";
+        }
+        if (bytes >= 1024 * 1024) {
+            return ((double)bytes / 1024.0 / 1024.0).ToString("f2") + " MB";
+        }
+        if (bytes >= 1024) {
+            return ((double)bytes / 1024.0).ToString("f2") + " KB";
+        }
+        return $"{bytes} B";
     }
 
     /// <summary>

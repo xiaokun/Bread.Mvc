@@ -25,7 +25,11 @@ public class RangeList<T> : ObservableCollection<T>
 
         OnPropertyChanged(new PropertyChangedEventArgs("Count"));
         OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
-        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, range));
+
+        var index = Items.IndexOf(range.First());
+        if (index >= 0) {
+            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, range, index));
+        }
     }
 
     public void Reset(IEnumerable<T> range)

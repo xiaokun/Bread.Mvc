@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 
 namespace Bread.Utility;
 
@@ -102,6 +102,5 @@ public static class RegexHelper
             Log.Exception(ex);
             return false;
         }
-
     }
 }
