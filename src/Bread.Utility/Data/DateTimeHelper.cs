@@ -63,7 +63,7 @@ public static class DateTimeHelper
     }
 
     /// <summary>
-    /// 获取当前时间的毫秒时间戳（13位）
+    /// 获取当前时间的毫秒级时间戳（13位）
     /// </summary>
     public static long GetTimestamp13(this DateTime time)
     {
@@ -72,7 +72,7 @@ public static class DateTimeHelper
     }
 
     /// <summary>
-    /// 获取当前时间的秒时间戳（10位）
+    /// 获取当前时间的秒级时间戳（10位）
     /// </summary>
     public static long GetTimestamp10(this DateTime time)
     {
