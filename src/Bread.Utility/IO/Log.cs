@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 namespace Bread.Utility;
@@ -120,7 +120,7 @@ public static class Log
 
     public static void Flush()
     {
-        if (_loger != null) _loger.FlushAsync();
+        if (_loger != null) _loger.Flush();
     }
 
     private static void WriteLine(string type, string log, string? category = null, string? className = null, string? methondName = null, int lineNumber = 0)
