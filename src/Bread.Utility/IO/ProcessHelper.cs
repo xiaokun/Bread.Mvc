@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 namespace Bread.Utility;
 
@@ -74,5 +74,24 @@ public class ProcessHelper
             p.Close();
         }
         return output;
+    }
+
+
+    public static string? GetExePath()
+    {
+        var path = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(path)) {
+            path = System.AppDomain.CurrentDomain.BaseDirectory;
+        }
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        var ext = Path.GetExtension(path) ?? "";
+        if (ext.ToLower() == ".exe") {
+            return path;
+        }
+        var name = Path.GetFileNameWithoutExtension(path);
+        if (string.IsNullOrWhiteSpace(name)) return string.Empty;
+        var dir = Path.GetDirectoryName(path);
+        if (string.IsNullOrWhiteSpace(dir)) return null;
+        return Path.Combine(dir, $"{name}.exe");
     }
 }
