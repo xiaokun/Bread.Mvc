@@ -13,15 +13,37 @@ public class ProcessHelper
         }
         cmds = cmds.TrimEnd(' ', '&');
 
-        using (Process p = new Process()) {
-            p.StartInfo.FileName = target;
-            p.StartInfo.UseShellExecute = false;
-            p.StartInfo.CreateNoWindow = true;
-            p.StartInfo.Arguments = cmds;
-            p.Start();
-            p.WaitForExit();
-            p.Close();
-        }
+        using Process p = new Process();
+
+        p.StartInfo.FileName = target;
+        p.StartInfo.UseShellExecute = false;
+        p.StartInfo.CreateNoWindow = true;
+        p.StartInfo.Arguments = cmds;
+
+        p.Start();
+        p.WaitForExit();
+    }
+
+    public static async Task ExeCmdAsync(string fileName, string arguments)
+    {
+        var psi = new ProcessStartInfo {
+            FileName = fileName,
+            Arguments = arguments,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        using var process = new Process { StartInfo = psi };
+        process.EnableRaisingEvents = true;
+        process.OutputDataReceived += (s, ev) => Console.WriteLine(ev.Data);
+        process.ErrorDataReceived += (s, ev) => Console.WriteLine(ev.Data);
+
+        process.Start();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        await process.WaitForExitAsync();
     }
 
     /// <summary>
@@ -75,6 +97,8 @@ public class ProcessHelper
         }
         return output;
     }
+
+   
 
 
     public static string? GetExePath()

@@ -57,8 +57,6 @@ public static class Log
         if (_loger != null) Close();
 
         try {
-            
-
             _basePath = path;
             var actualPath = GetNewLogPath(_basePath);
             _loger = TextWriter.Synchronized(File.CreateText(actualPath));
@@ -67,7 +65,10 @@ public static class Log
             _logPath = actualPath;
 
             if (expire > 0) {
-                DeleteExpiredLogs(folder!, expire);
+                var folder = Path.GetDirectoryName(path);
+                if (Directory.Exists(folder)) {
+                    DeleteExpiredLogs(folder!, expire);
+                }
             }
         }
         catch (Exception ex) {
