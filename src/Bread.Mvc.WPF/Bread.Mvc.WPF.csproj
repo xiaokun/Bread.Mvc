@@ -10,7 +10,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="Bread.Mvc" Version="1.5.4" />
+	  <PackageReference Include="Bread.Mvc" Version="1.5.5" />
 	</ItemGroup>
 
 	<ItemGroup>

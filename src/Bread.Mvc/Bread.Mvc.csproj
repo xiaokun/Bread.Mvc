@@ -15,7 +15,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="Bread.Utility" Version="1.5.4" />
+	  <PackageReference Include="Bread.Utility" Version="1.5.5" />
 	  <PackageReference Include="Bread.ZeroIoC" Version="0.3.2" />
 	</ItemGroup>
 
