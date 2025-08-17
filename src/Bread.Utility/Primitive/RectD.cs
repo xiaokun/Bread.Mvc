@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Bread.Utility;
 
@@ -7,12 +7,12 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
     /// <summary>
     /// (0, 0, 0, 0)
     /// </summary>
-    public static readonly RectD Empty = new RectD();
+    public static RectD Empty => new RectD();
 
     /// <summary>
     /// (0, 0, 1, 1)
     /// </summary>
-    public static readonly RectD Identity = new RectD(0, 0, 1, 1);
+    public static RectD Identity => new RectD(0, 0, 1, 1);
 
     public double X { get; set; } = 0;
 
@@ -25,6 +25,10 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
     public double Top => Y;
 
     public double Left => X;
+
+    public double Right => X + Width;
+
+    public double Bottom => Y + Height;
 
     public double W => Width;
 
@@ -102,6 +106,63 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
         return new RectD(l, t, r - l, b - t);
     }
 
+
+
+    public RectD Intersect(RectD rc)
+    {
+        var x1 = Math.Max(X, rc.X);
+        var x2 = Math.Min(Right, rc.Right);
+        var y1 = Math.Max(Y, rc.Y);
+        var y2 = Math.Min(Bottom, rc.Bottom);
+
+        if (x2 > x1 && y2 > y1) {
+            return new RectD(x1, y1, x2 - x1, y2 - y1);
+        }
+        return Empty;
+    }
+
+    public bool IsIntersectWith(RectD rect)
+    {
+        return (rect.X < Right) && (X < rect.Right) && (rect.Y < Bottom) && (Y < rect.Bottom);
+    }
+
+    public RectD Union(RectD rect)
+    {
+        if (Width == 0 && Height == 0) {
+            return rect;
+        }
+        else if (rect.Width == 0 && rect.Height == 0) {
+            return this;
+        }
+        else {
+            var x1 = Math.Min(X, rect.X);
+            var x2 = Math.Max(Right, rect.Right);
+            var y1 = Math.Min(Y, rect.Y);
+            var y2 = Math.Max(Bottom, rect.Bottom);
+            return new RectD(x1, y1, x2 - x1, y2 - y1);
+        }
+    }
+
+    internal static RectD? Union(RectD? left, RectD? right)
+    {
+        if (left == null)
+            return right;
+        if (right == null)
+            return left;
+        return left.Value.Union(right.Value);
+    }
+
+    public void Offset(double x, double y)
+    {
+        this.X += x;
+        this.Y += y;
+    }
+
+    public RectD Translate(double x, double y)
+    {
+        return new RectD(X + x, Y + y, Width, Height);
+    }
+
     /// <summary>
     /// 将像素坐标转换为无量纲坐标
     /// </summary>
@@ -152,6 +213,8 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
         return Clone();
     }
 
+  
+
     public bool Equals(RectD o)
     {
         if (Math.Abs(o.X - X) > Epsilon) return false;
@@ -159,6 +222,20 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
         if (Math.Abs(o.W - W) > Epsilon) return false;
         if (Math.Abs(o.H - H) > Epsilon) return false;
         return true;
+    }
+
+    public override bool Equals(object? obj) => obj is RectD other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        unchecked {
+            int hash = 17;
+            hash = (hash * 23) + X.GetHashCode();
+            hash = (hash * 23) + Y.GetHashCode();
+            hash = (hash * 23) + Width.GetHashCode();
+            hash = (hash * 23) + Height.GetHashCode();
+            return hash;
+        }
     }
 
     public override string ToString()
@@ -194,4 +271,50 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
         result.Height = h;
         return true;
     }
+
+
+
+
+    #region Operater
+
+    /// <summary>
+    /// Checks for equality between two <see cref="RectD"/>s.
+    /// </summary>
+    /// <param name="left">The first rect.</param>
+    /// <param name="right">The second rect.</param>
+    /// <returns>True if the rects are equal; otherwise false.</returns>
+    public static bool operator ==(RectD left, RectD right)
+    {
+        return left.Equals(right);
+    }
+
+    /// <summary>
+    /// Checks for inequality between two <see cref="RectD"/>s.
+    /// </summary>
+    /// <param name="left">The first rect.</param>
+    /// <param name="right">The second rect.</param>
+    /// <returns>True if the rects are unequal; otherwise false.</returns>
+    public static bool operator !=(RectD left, RectD right)
+    {
+        return !(left == right);
+    }
+
+
+    /// <summary>
+    /// Multiplies a rectangle by a scale.
+    /// </summary>
+    /// <param name="rect">The rectangle.</param>
+    /// <param name="scale">The scale.</param>
+    /// <returns>The scaled rectangle.</returns>
+    public static RectD operator *(RectD rect, double scale)
+    {
+        return new RectD(
+            rect.X * scale,
+            rect.Y * scale,
+            rect.Width * scale,
+            rect.Height * scale);
+    }
+
+    #endregion
+
 }

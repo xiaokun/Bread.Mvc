@@ -7,12 +7,12 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
     /// <summary>
     /// (0, 0, 0, 0)
     /// </summary>
-    public static readonly RectN Empty = new RectN();
+    public static RectN Empty => new RectN();
 
     /// <summary>
     /// (0, 0, 1, 1)
     /// </summary>
-    public static readonly RectN Identity = new RectN(0, 0, 1, 1);
+    public static RectN Identity => new RectN(0, 0, 1, 1);
 
     public int X { get; set; } = 0;
 
@@ -25,6 +25,10 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
     public int Top => Y;
 
     public int Left => X;
+
+    public int Right => X + Width;
+
+    public int Bottom => Y + Height;
 
     public int W => Width;
 
@@ -110,22 +114,22 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
         this.Height += 2 * height;
     }
 
-    public void Intersect(RectN rect)
+    public RectN Intersect(RectN rc)
     {
-        RectN result = RectN.Intersect(rect, this);
+        int x1 = Math.Max(X, rc.X);
+        int x2 = Math.Min(Right, rc.Right);
+        int y1 = Math.Max(Y, rc.Y);
+        int y2 = Math.Min(Bottom, rc.Bottom);
 
-        this.X = result.X;
-        this.Y = result.Y;
-        this.Width = result.Width;
-        this.Height = result.Height;
+        if (x2 > x1 && y2 > y1) {
+            return new RectN(x1, y1, x2 - x1, y2 - y1);
+        }
+        return Empty;
     }
 
-    public bool IntersectsWith(RectN rect)
+    public bool IsIntersectWith(RectN rect)
     {
-        return (rect.X < this.X + this.Width) &&
-        (this.X < (rect.X + rect.Width)) &&
-        (rect.Y < this.Y + this.Height) &&
-        (this.Y < rect.Y + rect.Height);
+        return (rect.X < Right) && (this.X < rect.Right) && (rect.Y < Bottom) && (Y < rect.Bottom);
     }
 
     public RectD IntersectThenNormalize(int dstW, int dstH)
@@ -138,23 +142,41 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
             (r - l) / (double)Width, (b - t) / (double)Height);
     }
 
+    public RectN Union(RectN rect)
+    {
+        if (Width == 0 && Height == 0) {
+            return rect;
+        }
+        else if (rect.Width == 0 && rect.Height == 0) {
+            return this;
+        }
+        else {
+            var x1 = Math.Min(X, rect.X);
+            var x2 = Math.Max(Right, rect.Right);
+            var y1 = Math.Min(Y, rect.Y);
+            var y2 = Math.Max(Bottom, rect.Bottom);
+            return new RectN(x1, y1, x2 - x1, y2 - y1);
+        }
+    }
+
+    internal static RectN? Union(RectN? left, RectN? right)
+    {
+        if (left == null)
+            return right;
+        if (right == null)
+            return left;
+        return left.Value.Union(right.Value);
+    }
+
     public void Offset(int x, int y)
     {
         this.X += x;
         this.Y += y;
     }
 
-    public static RectN Intersect(RectN a, RectN b)
+    public RectN Translate(int x, int y)
     {
-        int x1 = Math.Max(a.X, b.X);
-        int x2 = Math.Min(a.X + a.Width, b.X + b.Width);
-        int y1 = Math.Max(a.Y, b.Y);
-        int y2 = Math.Min(a.Y + a.Height, b.Y + b.Height);
-
-        if (x2 >= x1 && y2 >= y1) {
-            return new RectN(x1, y1, x2 - x1, y2 - y1);
-        }
-        return new RectN(0, 0, 0, 0);
+        return new RectN(X + x, Y + y, Width, Height);
     }
 
     public static RectN Inflate(RectN rect, int x, int y)
@@ -169,6 +191,11 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
         return new RectD(X / w, Y / h, Width / w, Height / h);
     }
 
+    public RectN UnNormalize(double w, double h)
+    {
+        return new RectN((int)(X * w), (int)(Y * h), (int)(Width * w), (int)(Height * h));
+    }
+
     public bool Equals(RectN o)
     {
         if (X != o.X) return false;
@@ -176,6 +203,20 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
         if (Width != o.Width) return false;
         if (Height != o.Height) return false;
         return true;
+    }
+
+    public override bool Equals(object? obj) => obj is RectN other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        unchecked {
+            int hash = 17;
+            hash = (hash * 23) + X.GetHashCode();
+            hash = (hash * 23) + Y.GetHashCode();
+            hash = (hash * 23) + Width.GetHashCode();
+            hash = (hash * 23) + Height.GetHashCode();
+            return hash;
+        }
     }
 
     public override string ToString()
@@ -211,4 +252,36 @@ public struct RectN : IEquatable<RectN>, IParsable<RectN>
         result.Height = h;
         return true;
     }
+
+    #region Operater
+
+    public static bool operator ==(RectN left, RectN right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(RectN left, RectN right)
+    {
+        return !(left == right);
+    }
+
+    public static RectD operator *(RectN rect, double scale)
+    {
+        return new RectD(
+            rect.X * scale,
+            rect.Y * scale,
+            rect.Width * scale,
+            rect.Height * scale);
+    }
+
+    public static RectN operator *(RectN rect, int scale)
+    {
+        return new RectN(
+            rect.X * scale,
+            rect.Y * scale,
+            rect.Width * scale,
+            rect.Height * scale);
+    }
+
+    #endregion
 }
