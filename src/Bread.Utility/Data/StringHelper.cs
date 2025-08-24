@@ -49,26 +49,31 @@ public static class StringHelper
         return input.Substring(0, trimLength) + demiter + input.Substring(input.Length - trimLength);
     }
 
-    public static bool IsNullOrWhiteSpace(this string? str)
-    {
-        if (str == null) return true;
-        if (str.Length == 0) return true;
-        foreach (var ch in str) {
-            if (ch != ' ') {
-                return false;
-            }
-        }
-        return true;
-    }
 
-    public static bool IsNullOrEmpty(this string? str)
+    /// <summary>
+    /// return true if str is null or empty
+    /// </summary>
+    public static bool IsEmpty(this string? str)
     {
         if (str == null) return true;
         if (str!.Length == 0) return true;
         return false;
     }
 
-    public static bool IsNotNullOrWhiteSpace(this string? str)
+    /// <summary>
+    /// return false if str is null or empty
+    /// </summary>
+    public static bool IsNotEmpty(this string? str)
+    {
+        if (str == null) return false;
+        if (str.Length == 0) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// return true if str is null or whitesapce
+    /// </summary>
+    public static bool IsBlank(this string? str)
     {
         if (str == null) return true;
         if (str.Length == 0) return true;
@@ -80,21 +85,35 @@ public static class StringHelper
         return true;
     }
 
-    public static bool IsNotNullOrEmpty(this string? str)
+    /// <summary>
+    /// return true if str is not null and not whitesapce
+    /// </summary>
+    public static bool IsNotBlank(this string? str)
     {
-        if (str == null) return false;
-        if (str.Length == 0) return false;
+        if (str == null) return true;
+        if (str.Length == 0) return true;
+        foreach (var ch in str) {
+            if (ch != ' ') {
+                return false;
+            }
+        }
         return true;
     }
 
-    public static string IfNullOrEmpty(this string? str, string value)
+    /// <summary>
+    /// if str is null or empty return value otherwise return str itself.
+    /// </summary>
+    public static string IfEmpty(this string? str, string value)
     {
         if (str is null) return value;
         if (str.Length == 0) return value;
         return str;
     }
 
-    public static string IfNullOrWhiteSpace(this string? str, string value)
+    /// <summary>
+    /// if str is null or white sapce return value otherwise return str itself.
+    /// </summary>
+    public static string IfBlank(this string? str, string value)
     {
         if (str is null) return value;
         if (str.Length == 0) return value;
