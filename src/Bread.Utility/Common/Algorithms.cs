@@ -1,16 +1,7 @@
-﻿namespace Bread.Utility;
+namespace Bread.Utility;
 
 public static class Algorithms
 {
-    public static U? Map<T, U>(this T? x, Func<T, U?> fn)
-        where T : class
-        where U : class
-    {
-        if (x is null) return null;
-        return fn(x);
-    }
-
-
     /// <summary>
     /// 折半迭代，二分法迭代
     /// </summary>
@@ -48,8 +39,8 @@ public static class Algorithms
     /// </summary>
     public static bool HasOverlap(double x1, double x2, double y1, double y2)
     {
-        if(x2 < y1) return false;
-        if(y2 < x1) return false;
+        if (x2 < y1) return false;
+        if (y2 < x1) return false;
         return true;
     }
 
@@ -65,7 +56,7 @@ public static class Algorithms
             var v1 = n1[i];
             for (int j = n2.Count - 1; j >= 0; j--) {
                 var v2 = n2[j];
-                if(v1.CompareTo(v2) == 0) {
+                if (v1.CompareTo(v2) == 0) {
                     n2.RemoveAt(j);
                     n1.RemoveAt(i);
                     break;
@@ -73,4 +64,73 @@ public static class Algorithms
             }
         }
     }
+
+    /// <summary>
+    /// 找出所有重复项
+    /// </summary>
+    public static List<T> FindDuplicates<T>(IEnumerable<T> data, Func<T, string> keySelector)
+    {
+        var indexMap = new Dictionary<string, T>(StringComparer.Ordinal);
+        var seenAsDuplicate = new HashSet<string>(StringComparer.Ordinal);
+        var duplicates = new List<T>();
+
+        foreach (var item in data) {
+            var key = keySelector(item);
+
+            if (indexMap.TryGetValue(key, out var first)) {
+                // 确保 first 只添加一次
+                if (seenAsDuplicate.Add(key)) {
+                    duplicates.Add(first);
+                }
+
+                duplicates.Add(item);
+            }
+            else {
+                indexMap[key] = item;
+            }
+        }
+
+        return duplicates;
+    }
+
+    /// <summary>
+    /// 找出所有重复项
+    /// </summary>
+    public static List<V> FindDuplicates<K, V>(this IEnumerable<V> data, Func<V, K> keySelector) where K : notnull
+    {
+        var indexMap = new Dictionary<K, V>();
+        var seenAsDuplicate = new HashSet<K>();
+        var duplicates = new List<V>();
+
+        foreach (var item in data) {
+            var key = keySelector(item);
+
+            if (indexMap.TryGetValue(key, out var first)) {
+                // 确保 first 只添加一次
+                if (seenAsDuplicate.Add(key)) {
+                    duplicates.Add(first);
+                }
+
+                duplicates.Add(item);
+            }
+            else {
+                indexMap[key] = item;
+            }
+        }
+
+        return duplicates;
+    }
+
+    public static int IndexOf<T>(this IEnumerable<T> source, Func<T, bool> selector)
+    {
+        if (source == null) return -1;
+        int index = 0;
+        foreach (var item in source) {
+            if (selector(item)) return index;
+            index++;
+        }
+        return -1;
+    }
+
+
 }
