@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -53,7 +54,7 @@ public static class StringHelper
     /// <summary>
     /// return true if str is null or empty
     /// </summary>
-    public static bool IsEmpty(this string? str)
+    public static bool IsEmpty([NotNullWhen(false)] this string? str)
     {
         if (str == null) return true;
         if (str!.Length == 0) return true;
@@ -63,7 +64,7 @@ public static class StringHelper
     /// <summary>
     /// return false if str is null or empty
     /// </summary>
-    public static bool IsNotEmpty(this string? str)
+    public static bool IsNotEmpty([NotNullWhen(true)] this string? str)
     {
         if (str == null) return false;
         if (str.Length == 0) return false;
@@ -73,7 +74,7 @@ public static class StringHelper
     /// <summary>
     /// return true if str is null or whitesapce
     /// </summary>
-    public static bool IsBlank(this string? str)
+    public static bool IsBlank([NotNullWhen(false)] this string? str)
     {
         if (str == null) return true;
         if (str.Length == 0) return true;
@@ -88,16 +89,16 @@ public static class StringHelper
     /// <summary>
     /// return true if str is not null and not whitesapce
     /// </summary>
-    public static bool IsNotBlank(this string? str)
+    public static bool IsNotBlank([NotNullWhen(true)] this string? str)
     {
-        if (str == null) return true;
-        if (str.Length == 0) return true;
+        if (str == null) return false;
+        if (str.Length == 0) return false;
         foreach (var ch in str) {
             if (ch != ' ') {
-                return false;
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     /// <summary>
