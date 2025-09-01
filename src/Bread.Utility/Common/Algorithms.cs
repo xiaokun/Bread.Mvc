@@ -1,4 +1,4 @@
-﻿namespace Bread.Utility;
+namespace Bread.Utility;
 
 public static class Algorithms
 {
@@ -72,5 +72,34 @@ public static class Algorithms
                 }
             }
         }
+    }
+
+
+    /// <summary>
+    /// 找出所有重复项 (对大数据量优化)
+    /// </summary>
+    public static List<T> FindAllDuplicates<T>(List<T> data, Func<T, string> keySelector)
+    {
+        var indexMap = new Dictionary<string, T>(StringComparer.Ordinal);
+        var seenAsDuplicate = new HashSet<string>(StringComparer.Ordinal);
+        var duplicates = new List<T>();
+
+        foreach (var item in data) {
+            var key = keySelector(item);
+
+            if (indexMap.TryGetValue(key, out var first)) {
+                // 确保 first 只添加一次
+                if (seenAsDuplicate.Add(key)) {
+                    duplicates.Add(first);
+                }
+
+                duplicates.Add(item);
+            }
+            else {
+                indexMap[key] = item;
+            }
+        }
+
+        return duplicates;
     }
 }
