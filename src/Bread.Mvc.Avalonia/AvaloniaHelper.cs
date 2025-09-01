@@ -100,22 +100,39 @@ public static class AvaloniaHelper
         }
     }
 
-    public static void SetYes(this StyledElement se, bool yes)
+    public static void SetState(this StyledElement se, bool? yesOrNo)
     {
-        if (yes) {
+        if (yesOrNo == true) {
             if (se.Classes.Contains("no")) {
                 se.Classes.Remove("no");
+            }
+            if (se.Classes.Contains("null")) {
+                se.Classes.Remove("null");
             }
             if (se.Classes.Contains("yes") == false) {
                 se.Classes.Add("yes");
             }
         }
-        else {
+        else if(yesOrNo == false) {
             if (se.Classes.Contains("yes")) {
                 se.Classes.Remove("yes");
             }
+            if (se.Classes.Contains("null")) {
+                se.Classes.Remove("null");
+            }
             if (se.Classes.Contains("no") == false) {
                 se.Classes.Add("no");
+            }
+        }
+        else {
+            if (se.Classes.Contains("no")) {
+                se.Classes.Remove("no");
+            }
+            if (se.Classes.Contains("yes")) {
+                se.Classes.Remove("yes");
+            }
+            if (se.Classes.Contains("null") == false) {
+                se.Classes.Add("null");
             }
         }
     }

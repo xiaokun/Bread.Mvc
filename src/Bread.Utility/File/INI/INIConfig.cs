@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Bread.Utility;
 
@@ -179,6 +179,16 @@ public class INIConfig
         Save();
 
         try {
+            var dir = System.IO.Path.GetDirectoryName(path);
+            if (string.IsNullOrWhiteSpace(dir)) {
+               Log.Error($"目录 {dir} 不存在");
+                return;
+            }
+
+            if (Directory.Exists(dir) == false) {
+                Directory.CreateDirectory(dir);
+            }
+
             File.Copy(_path, path, true);
             _path = path;
         }
