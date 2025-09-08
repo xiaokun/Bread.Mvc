@@ -42,10 +42,6 @@ public abstract class EnumToBoolConverter<T> : IValueConverter where T : unmanag
         if (string.IsNullOrWhiteSpace(paramString))
             return false;
 
-        int dotIndex = paramString.IndexOf('.');
-        if (dotIndex <= 0)
-            return false;
-
         // 查找目标值
         if (_valueMap.TryGetValue(paramString, out int targetValue)) {
             return CompareEnumValues(value, targetValue);

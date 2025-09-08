@@ -161,5 +161,21 @@ public static class Algorithms
         return -1;
     }
 
+    /// <summary>
+    /// Aligns the given value to the specified alignment.
+    /// </summary>
+    public static uint Align(this uint value, uint alignment)
+    {
+        return (value + alignment - 1) & ~(alignment - 1);
+    }
+
+    /// <summary>
+    /// Aligns the given value to the specified alignment.
+    /// </summary>
+    public static int Align(this int value, int alignment)
+    {
+        return (value + alignment - 1) & ~(alignment - 1);
+    }
+
 
 }

@@ -12,6 +12,9 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Bread.Mvc.Avalonia", "src\Bread.Mvc.Avalonia\Bread.Mvc.Avalonia.csproj", "{0547A9C2-D87E-44F7-BE2B-26CFCB1F37F9}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "doc", "doc", "{62353E87-CD36-449C-BD38-C989B6DA7FFC}"
+	ProjectSection(SolutionItems) = preProject
+		ReadMe.md = ReadMe.md
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{439A8E6A-2286-447B-A1A7-864D5B63DD19}"
 EndProject
