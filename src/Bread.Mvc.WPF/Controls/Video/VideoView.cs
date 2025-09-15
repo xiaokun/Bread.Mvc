@@ -1,9 +1,7 @@
-﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Forms;
 using System.Windows.Forms.Integration;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -15,23 +13,27 @@ namespace Bread.Mvc.WPF;
 [TemplatePart(Name = PART_PlayerView, Type = typeof(VideoPanel))]
 public class VideoView : ContentControl, IDisposable
 {
+   
+    public event Action? HwndInited;
+
+    public event Action<System.Windows.Forms.MouseEventArgs>? LeftButtonDown;
+    public event Action<System.Windows.Forms.MouseEventArgs>? LeftButtonUp;
+    public event Action<System.Windows.Forms.MouseEventArgs>? LeftButtonMove;
+
+    public event Action? Click;
+    public event Action? DoubleClicks;
+    public event Action? RightClick;
+
+    public event HwndSourceHook? OnMessage;
+
+    private Timer? _timer = null;
+    private Form? _fullScreenForm = null;
+
     private const string PART_PlayerHost = "PART_PlayerHost";
     private const string PART_PlayerView = "PART_PlayerView";
 
     WindowsFormsHost? _formHost = null;
     VideoPanel? _formPanel = null;
-
-    public event Action? Click;
-    public event Action? LeftButtonDown;
-    public event Action? LeftButtonUp;
-    public event Action? LeftButtonMove;
-    public event Action? DoubleClicks;
-    public event Action? RightClick;
-    public event HwndSourceHook? OnMessage;
-    public event Action? HwndInited;
-
-    private Timer? _timer = null;
-    private Form? _fullScreenForm = null;
 
     public bool UseContentWindow
     {
@@ -41,6 +43,15 @@ public class VideoView : ContentControl, IDisposable
 
     public static readonly DependencyProperty UseContentWindowProperty = DependencyProperty.Register(
         "UseContentWindow", typeof(bool), typeof(VideoView), new PropertyMetadata(false));
+
+    public bool EnableFullScreen
+    {
+        get { return (bool)GetValue(EnableFullScreenProperty); }
+        set { SetValue(EnableFullScreenProperty, value); }
+    }
+
+    public static readonly DependencyProperty EnableFullScreenProperty = DependencyProperty.Register(
+        "EnableFullScreen", typeof(bool), typeof(VideoView), new PropertyMetadata(false));
 
 
     public bool IsContentWindowVisable
@@ -109,9 +120,18 @@ public class VideoView : ContentControl, IDisposable
     public void ShowFullScreen()
     {
         if (_fullScreenForm != null) return;
+        if (EnableFullScreen == false) return;
 
         _fullScreenForm = new Form();
-        _fullScreenForm.BackColor = System.Drawing.Color.Black;
+
+        if (this.Background is SolidColorBrush brush) {
+            var color = brush.Color;
+            _fullScreenForm.BackColor = System.Drawing.Color.FromArgb(color.ToInt32());
+        }
+        else {
+            _fullScreenForm.BackColor = System.Drawing.Color.Black;
+        }
+           
         _fullScreenForm.ClientSize = new System.Drawing.Size(533, 300);
         _fullScreenForm.ControlBox = false;
         _fullScreenForm.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
@@ -123,7 +143,7 @@ public class VideoView : ContentControl, IDisposable
         _fullScreenForm.ShowInTaskbar = false;
         _fullScreenForm.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Hide;
         _fullScreenForm.Text = "全屏窗口";
-        _fullScreenForm.TopMost = true;
+        //_fullScreenForm.TopMost = true;
         _fullScreenForm.WindowState = System.Windows.Forms.FormWindowState.Maximized;
         _fullScreenForm.KeyUp += new System.Windows.Forms.KeyEventHandler(this.FullScreenForm_KeyUp);
 
@@ -210,20 +230,20 @@ public class VideoView : ContentControl, IDisposable
     private void _formPanel_MouseDown(object? sender, MouseEventArgs e)
     {
         if (((int)e.Button & (int)System.Windows.Forms.MouseButtons.Left) == (int)System.Windows.Forms.MouseButtons.Left) {
-            LeftButtonDown?.Invoke();
+            LeftButtonDown?.Invoke(e);
         }
     }
 
     private void _formPanel_MouseMove(object? sender, MouseEventArgs e)
     {
-        LeftButtonMove?.Invoke();
+        LeftButtonMove?.Invoke(e);
     }
 
     private void WinformPanel_MouseUp(object? sender, System.Windows.Forms.MouseEventArgs e)
     {
         if (((int)e.Button & (int)System.Windows.Forms.MouseButtons.Left) == (int)System.Windows.Forms.MouseButtons.Left) {
             if (LeftButtonUp != null) {
-                LeftButtonUp.Invoke();
+                LeftButtonUp.Invoke(e);
                 return;
             }
 
@@ -281,7 +301,11 @@ public class VideoView : ContentControl, IDisposable
         }
 
         var panel = Template.FindName(PART_PlayerView, this) as VideoPanel;
-        if (panel == null) return;
+        if (panel == null) {
+            _contentHost?.Show();
+            HwndInited?.Invoke();
+            return;
+        }
 
         _formPanel = panel;
         Hwnd = _formPanel!.Handle;
@@ -299,6 +323,7 @@ public class VideoView : ContentControl, IDisposable
         _formPanel.MouseMove += _formPanel_MouseMove;
         _formPanel.MouseDown += _formPanel_MouseDown;
 
+        _contentHost?.Show();
         this.HwndInited?.Invoke();
     }
 
