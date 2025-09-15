@@ -17,11 +17,6 @@ public enum LogFilter : int
 public static class Log
 {
     /// <summary>
-    ///	是否允许输出
-    /// </summary>
-    public static bool IsEnable { get; set; } = true;
-
-    /// <summary>
     /// 输出每一条日志到文件
     /// </summary>
     public static bool IsAutoFlush { get; set; } = false;
@@ -29,21 +24,22 @@ public static class Log
     /// <summary>
     /// 追加模式下，日志文件的最大体积
     /// </summary>
-    public static double MaxSize { get; set; } = 10; // mb
+    public static double MaxSize { get; set; } = 10; //mb
 
     /// <summary>
     /// 用于过滤日志，可以使用位运算进行组合
     /// </summary>
     public static LogFilter Filter { get; set; } = LogFilter.All;
 
-    static int _fileIndex = 1;
-    static readonly DateTime _processStartTime = DateTime.Now;
-    static string? _basePath;
 
+    static string? _basePath;
     static string? _logPath;
+    static int _fileIndex = 1;
+    static long _lineCount = 0;
     static TextWriter? _loger = null;
     static volatile bool _isOpened = false;
-  
+    static readonly DateTime _processStartTime = DateTime.Now;
+
     /// <summary>
     /// 打开日志
     /// </summary>
@@ -52,49 +48,64 @@ public static class Log
     /// <exception cref="ArgumentNullException"></exception>
     public static void Open(string path, int expire = 0)
     {
-        if (_isOpened && path == _logPath) return;
-        if (string.IsNullOrEmpty(path)) throw new ArgumentNullException("path is null or emtpy");
-        if (_loger != null) Close();
+        if (_isOpened && path == _basePath) return;
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentNullException("path is null or emtpy");
 
-        try {
-            _basePath = path;
-            var actualPath = GetNewLogPath(_basePath);
-            _loger = TextWriter.Synchronized(File.CreateText(actualPath));
-            Info("logger open success");
-            _isOpened = true;
-            _logPath = actualPath;
+        Close();
 
-            if (expire > 0) {
-                var folder = Path.GetDirectoryName(path);
-                if (Directory.Exists(folder)) {
-                    DeleteExpiredLogs(folder!, expire);
-                }
+        _basePath = path;
+        var actualPath = GetNewLogPath(_basePath);
+        _loger = TextWriter.Synchronized(File.CreateText(actualPath));
+
+        _isOpened = true;
+        _logPath = actualPath;
+
+        Info("logger open success");
+
+        if (expire > 0) {
+            var folder = Path.GetDirectoryName(path);
+            if (Directory.Exists(folder)) {
+                DeleteExpiredLogs(folder!, expire);
             }
         }
-        catch (Exception ex) {
-            System.Console.WriteLine(ex.Message);
-            if (_loger == null) return;
-            Close();
-        }
     }
+
+    private static string GetNewLogPath(string basePath)
+    {
+        var directory = Path.GetDirectoryName(basePath);
+        if (string.IsNullOrWhiteSpace(directory)) {
+            directory = AppContext.BaseDirectory;
+        }
+        if (Directory.Exists(directory) == false) {
+            Directory.CreateDirectory(directory);
+        }
+
+        var fileName = Path.GetFileNameWithoutExtension(basePath);
+        var extension = Path.GetExtension(basePath);
+
+        var timeStamp = _processStartTime.ToString("yyyyMMdd_HHmmss_fff");
+        return Path.Combine(directory, $"{fileName}_{timeStamp}_{_fileIndex:000}{extension}");
+    }
+
 
     /// <summary>
     /// 关闭日志文件
     /// </summary>
     public static void Close()
     {
-        if (_loger == null) return;
-        if (_isOpened == false) return;
         _isOpened = false;
+        _logPath = null;
+        _basePath = null;
+        _fileIndex = -1;
+        _lineCount = 0;
 
-        try {
+        if (_loger != null) {
             Info("logger close success");
             _loger.Flush();
             _loger.Close();
             _loger.Dispose();
             _loger = null;
         }
-        catch { }
     }
 
     //删除超过7天的日志
@@ -125,10 +136,20 @@ public static class Log
         if (_loger != null) _loger.Flush();
     }
 
+    private static void CheckFileSize()
+    {
+        if (_logPath == null) return;
+        var fileInfo = new FileInfo(_logPath);
+        if (fileInfo.Length > MaxSize * 1024 * 1024) {
+            Close();
+            _fileIndex++;
+            Open(_basePath!);
+        }
+    }
+
     private static void WriteLine(string type, string log, string? category = null, string? className = null, string? methondName = null, int lineNumber = 0)
     {
         if (_loger == null) return;
-        if (IsEnable == false) return;
 
         string msg = string.Format("{0}\t{1}", DateTime.Now.ToString("HH:mm:ss.fff"), type);
 
@@ -154,10 +175,17 @@ public static class Log
         Trace.WriteLine(msg);
 
         if (_isOpened) {
-            CheckFileSize();
             _loger.WriteLine(msg);
+            _lineCount++;
+
             if (IsAutoFlush) {
                 _loger.Flush();
+            }
+
+            if (_lineCount > 1000) {
+                _loger.Flush();
+                CheckFileSize();
+                _lineCount = 0;
             }
         }
     }
@@ -198,35 +226,7 @@ public static class Log
         WriteLine("Debug", debug, category, className, methondName, lineNumber);
     }
 
-    private static string GetNewLogPath(string basePath)
-    {
-        var directory = Path.GetDirectoryName(basePath);
-        if (string.IsNullOrEmpty(directory) == false &&
-            Directory.Exists(directory) == false) {
-            Directory.CreateDirectory(directory);
-        }
-
-        var fileName = Path.GetFileNameWithoutExtension(basePath);
-        var extension = Path.GetExtension(basePath);
-        
-        var timeStamp = _processStartTime.ToString("yyyyMMdd_HHmmss_fff");
-        return Path.Combine(directory, $"{fileName}_{timeStamp}_{_fileIndex:000}{extension}");
-    }
-
-    private static void CheckFileSize()
-    {
-        try {
-            var fileInfo = new FileInfo(_logPath);
-            if (fileInfo.Length > MaxSize * 1024 * 1024) {
-                Close();
-                _fileIndex++;
-                Open(_basePath!);
-            }
-        }
-        catch {
-            // 忽略文件访问异常
-        }
-    }
+  
 
     public static void Exception(Exception ex)
     {

@@ -1,4 +1,4 @@
-﻿using System.IO.Compression;
+using System.IO.Compression;
 using System.Text;
 
 namespace Bread.Utility;
@@ -59,11 +59,11 @@ public class GZipHelper
         // reset our position in stream since we're starting over  
         ms.Position = 0;
         // unzip the data through stream  
-        GZipStream zip = new GZipStream(ms, CompressionMode.Decompress);
+        var zip = new GZipStream(ms, CompressionMode.Decompress);
         // do the unzip  
-        zip.Read(buffer, 0, buffer.Length);
+        var count = zip.Read(buffer, 0, buffer.Length);
         // convert back to string and return  
-        return Encoding.UTF8.GetString(buffer);
+        return Encoding.UTF8.GetString(buffer, 0, count);
     }
 
     public static T GZip<T>(Stream stream, CompressionMode mode)
@@ -169,7 +169,7 @@ public class GZipHelper
             buffer = new byte[4];
             int num = ((int)stream.Length) - 4;
             stream.Position = num;
-            stream.Read(buffer, 0, 4);
+            _ = stream.Read(buffer, 0, 4);
             stream.Position = 0L;
             byte[] buffer2 = new byte[BitConverter.ToInt32(buffer, 0) + 100];
             int offset = 0;

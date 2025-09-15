@@ -121,8 +121,8 @@ public class FileHelper
             else {
                 byte[] data = new byte[length];
                 file.Position = start;
-                file.Read(data, 0, length);
-                retVal = md5.ComputeHash(data, 0, length);
+                var count = file.Read(data, 0, length);
+                retVal = md5.ComputeHash(data, 0, count);
             }
             for (int i = 0; i < retVal.Length; i++) {
                 sb.Append(retVal[i].ToString("x2"));
