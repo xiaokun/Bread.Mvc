@@ -66,7 +66,6 @@ public static class INIConfigExtension
 
     public static void Load(this INIConfig config, string group, string key, out string value)
     {
-
         var content = config[group, key];
 
         try {
@@ -82,6 +81,14 @@ public static class INIConfigExtension
             Log.Exception(ex);
         }
         value = string.Empty;
+    }
+
+    public static void Save(this INIConfig config, string group, string key, string? value)
+    {
+        if(string.IsNullOrWhiteSpace(group)) throw new ArgumentNullException(nameof(group));
+        if(string.IsNullOrWhiteSpace(key)) throw new ArgumentNullException(nameof(key));
+        if (group.EndsWith("Model")) group = group[0..^5];
+        config[group, key] = value ?? string.Empty;
     }
 
     public static void Load<T>(this INIConfig config, string group, string key, Action<T> action,
