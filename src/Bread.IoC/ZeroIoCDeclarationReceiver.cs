@@ -15,7 +15,6 @@ public class ZeroIoCDeclarationReceiver : ISyntaxReceiver
                         .Any(o => o.Type.ToString().EndsWith("ZeroIoCContainer")) ?? false) {
                     Declarations.Add(classDeclaration);
                 }
-
                 break;
         }
     }
