@@ -1,4 +1,4 @@
-namespace Bread.Mvc;
+namespace Bread.IoC;
 
 public class ServiceIsNotRegistered : Exception
 {

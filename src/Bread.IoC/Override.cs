@@ -1,4 +1,4 @@
-namespace Bread.Mvc;
+namespace Bread.IoC;
 
 public class ConstructorOverrides
 {
@@ -20,7 +20,7 @@ public interface IOverrides<in T> : IOverrides
 {
 }
 
-internal class Override : IOverrides
+public class Override : IOverrides
 {
     public ConstructorOverrides Constructor { get; set; } = new ConstructorOverrides();
     public DependencyOverrides Dependency { get; set; } = new DependencyOverrides();

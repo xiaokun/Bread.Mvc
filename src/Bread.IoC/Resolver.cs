@@ -1,4 +1,4 @@
-namespace Bread.Mvc;
+namespace Bread.IoC;
 
 public interface IResolver : IDisposable
 {
@@ -17,7 +17,7 @@ public interface ICreator<T>
 public sealed class SingletonResolver<TCreator, TType> : IResolver where TCreator : struct, ICreator<TType>
 {
     private object @object = new object();
-    private object _cache;
+    private object? _cache;
     private bool _disposed;
     private Func<object> _resolve;
     private Func<IOverrides, object> _resolveOverride;
@@ -39,11 +39,6 @@ public sealed class SingletonResolver<TCreator, TType> : IResolver where TCreato
     public object Resolve(IOverrides overrides)
     {
         return _resolveOverride(overrides);
-    }
-
-    public IResolver Duplicate()
-    {
-        return new SingletonResolver<TCreator, TType>();
     }
 
     public void Dispose()
@@ -68,7 +63,7 @@ public sealed class SingletonResolver<TCreator, TType> : IResolver where TCreato
             var creator = default(TCreator);
             _cache = creator.Create();
             _resolve = () => _cache;
-            _resolveOverride = (oo) => _cache; ;
+            _resolveOverride = (oo) => _cache;
             return _cache;
         }
     }

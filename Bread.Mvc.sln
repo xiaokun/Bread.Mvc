@@ -29,6 +29,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Utility.Test", "test\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.IoC", "src\Bread.IoC\Bread.IoC.csproj", "{0BF7C3B3-6C09-4F52-8C71-72F3EE475317}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.IoC.Demo", "test\Bread.IoC.Demo\Bread.IoC.Demo.csproj", "{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,12 +61,17 @@ Global
 		{0BF7C3B3-6C09-4F52-8C71-72F3EE475317}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0BF7C3B3-6C09-4F52-8C71-72F3EE475317}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0BF7C3B3-6C09-4F52-8C71-72F3EE475317}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{559C45EC-8F03-4274-BBBE-B8DC36DA8D21} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
+		{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D717C0AA-4DDD-43CE-90B3-B7C377FD3F9F}
