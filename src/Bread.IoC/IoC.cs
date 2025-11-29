@@ -1,3 +1,5 @@
+using System.Data;
+
 namespace Bread.IoC;
 
 public interface IHiddenInIoC { }
@@ -60,6 +62,16 @@ public static class IoC
         return null;
     }
 
+    public static T Resolve<T>()
+    {
+        if (Resolvers.TryGetValue(typeof(T), out var entry)) {
+            return (T)entry.Resolve();
+        }
+
+        ExceptionHelper.ServiceIsNotRegistered(typeof(T).FullName);
+        return default(T);
+    }
+
     public static object Resolve(Type type, IOverrides overrides)
     {
         if (Resolvers.TryGetValue(type, out var entry)) {
@@ -70,8 +82,18 @@ public static class IoC
         return null;
     }
 
+    public static T Resolve<T>(IOverrides overrides)
+    {
+        if (Resolvers.TryGetValue(typeof(T), out var entry)) {
+            return (T)entry.Resolve(overrides);
+        }
 
-   
+        ExceptionHelper.ServiceIsNotRegistered(typeof(T).FullName);
+        return default(T);
+    }
+
+
+
     public static void Dispose()
     {
         foreach(var resolver in Resolvers) {

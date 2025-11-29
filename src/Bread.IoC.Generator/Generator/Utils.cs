@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using System.Text;
 
-namespace Bread.IoC;
+namespace Bread.IoC.Generator;
 
 public static class Utils
 {

@@ -1,6 +1,6 @@
-﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis;
 
-namespace Bread.IoC;
+namespace Bread.IoC.Generator;
 
 public class Descriptors
 {

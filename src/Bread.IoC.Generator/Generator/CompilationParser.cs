@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Bread.IoC;
+namespace Bread.IoC.Generator;
 
 internal record struct InvocationEntry(string InvocationText, string? TargetSymbol, string TreeFilePath);
 
