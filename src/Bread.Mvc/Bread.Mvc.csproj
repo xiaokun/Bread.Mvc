@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net7.0;net8.0;net9.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+		<IsAotCompatible>true</IsAotCompatible>
 		<Description>A mvc framework for dotnet application development which fully support native aot.</Description>
 		<PackageTags>bread, mvc, aot, native, fast, ioc, avalonia, wpf</PackageTags>
 		<PackageReadmeFile>ReadMe.md</PackageReadmeFile>
@@ -16,6 +17,10 @@
 
 	<ItemGroup>
 	  <PackageReference Include="Bread.Utility" Version="1.5.6" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\Bread.IoC\Bread.IoC.csproj" />
 	</ItemGroup>
 
 </Project>

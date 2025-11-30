@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,16 +15,6 @@ public static class StringHelper
         return default(T);
     }
 
-    public static object? Value(this string input, Type type)
-    {
-        try {
-            return TypeDescriptor.GetConverter(type).ConvertFromString(input);
-        }
-        catch {
-            return null;
-        }
-    }
-
     /// <summary>
     /// 将路径进行URLEncode
     /// 此方法仅用于输出FCPXML
@@ -36,6 +25,11 @@ public static class StringHelper
         string url = HttpUtility.UrlEncode(path);
         url = url.Replace("%5c", "/"); //替换回“/”
         return url.Replace("+", "%20");//过滤掉“+”
+    }
+
+    public static string Join(this IEnumerable<string> values, string separator = ", ")
+    {
+        return string.Join(separator, values);
     }
 
     public static string Wrap(this string input, int maxLength, string demiter = "...")

@@ -10,7 +10,7 @@
 	</PropertyGroup>
 
     <PropertyGroup>
-        <Version>1.5.6</Version>
+        <Version>1.5.7</Version>
         <Authors>fuxiaokun</Authors>
         <Owners>fuxiaokun</Owners>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>

@@ -60,7 +60,10 @@ public static class IoC
         }
 
         if (Resolvers.TryGetValue(t, out var entry)) {
-            return entry.Resolve() as T;
+            var o =  entry.Resolve() as T;
+            if (o != null) {
+                return o;
+            }
         }
 
         throw new ServiceIsNotRegistered($"Type {t.FullName} is missing in resolver.");
