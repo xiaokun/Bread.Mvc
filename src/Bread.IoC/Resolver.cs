@@ -3,42 +3,31 @@ namespace Bread.IoC;
 public interface IResolver : IDisposable
 {
     object Resolve();
-
-    object Resolve(IOverrides overrides);
 }
 
 public interface ICreator<T>
 {
     T Create();
-
-    T Create(IOverrides overrides);
 }
 
-public sealed class SingletonResolver<TCreator, TType> : IResolver where TCreator : struct, ICreator<TType>
+public sealed class GenericResolver<TCreator, TType> : IResolver where TCreator : struct, ICreator<TType>
 {
     private object @object = new object();
     private object? _cache;
     private bool _disposed;
     private Func<object> _resolve;
-    private Func<IOverrides, object> _resolveOverride;
 
-    public SingletonResolver()
+    public GenericResolver()
     {
         _cache = null;
         _disposed = false;
 
         _resolve = ResolveInternal;
-        _resolveOverride = ResolveInternalOverride;
     }
 
     public object Resolve()
     {
         return _resolve();
-    }
-
-    public object Resolve(IOverrides overrides)
-    {
-        return _resolveOverride(overrides);
     }
 
     public void Dispose()
@@ -63,35 +52,19 @@ public sealed class SingletonResolver<TCreator, TType> : IResolver where TCreato
             var creator = default(TCreator);
             _cache = creator.Create();
             _resolve = () => _cache;
-            _resolveOverride = (oo) => _cache;
-            return _cache;
-        }
-    }
-
-    private object ResolveInternalOverride(IOverrides overrides)
-    {
-        lock (@object) {
-            if (_cache != null) {
-                return _cache;
-            }
-
-            var creator = default(TCreator);
-            _cache = creator.Create(overrides);
-            _resolve = () => _cache;
-            _resolveOverride = (oo) => _cache; ;
             return _cache;
         }
     }
 }
 
-public sealed class SingletonResolver : IResolver
+public sealed class InstanceResolver : IResolver
 {
     private readonly Func<object> _activator;
     private object _cache;
     private bool _disposed;
     private Func<object> _resolve;
 
-    public SingletonResolver(Func<object> activator)
+    public InstanceResolver(Func<object> activator)
     {
         _activator = activator;
         _cache = null;
@@ -105,14 +78,10 @@ public sealed class SingletonResolver : IResolver
         return _resolve();
     }
 
-    public object Resolve(IOverrides overrides)
-    {
-        return _resolve();
-    }
 
     public IResolver Duplicate()
     {
-        return new SingletonResolver(_activator);
+        return new InstanceResolver(_activator);
     }
 
     public void Dispose()

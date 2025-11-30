@@ -1,5 +1,3 @@
-using System.Data;
-
 namespace Bread.IoC;
 
 public interface IHiddenInIoC { }
@@ -36,7 +34,13 @@ public static class IoC
         foreach (var c in containers) {
             c.InitBySourceGenerator();
             foreach (var resolver in c.Resolvers) {
-                Resolvers.AddOrReplace(resolver.Key, resolver.Value);
+                if (Resolvers.ContainsKey(resolver.Key)) {
+                    Resolvers.Remove(resolver.Key);
+                    Resolvers.Add(resolver.Key, resolver.Value);
+                }
+                else {
+                    Resolvers.Add(resolver.Key, resolver.Value);
+                }
             }
         }
 
@@ -50,53 +54,17 @@ public static class IoC
 
     public static T Get<T>() where T : class
     {
-        var o = Resolve(typeof(T)) ?? throw new TypeAccessException($"{nameof(T)} not found in IoC container");
-        if (o is IHiddenInIoC) throw new InvalidProgramException("Hidden object can't resolve by IoC container");
-        return (T)o;
-    }
-
-
-    public static object Resolve(Type type)
-    {
-        if (Resolvers.TryGetValue(type, out var entry)) {
-            return entry.Resolve();
+        var t = typeof(T);
+        if (t.IsInstanceOfType(typeof(IHiddenInIoC))) {
+            throw new InvalidProgramException("Hidden object can't resolve by IoC container");
         }
 
-        ExceptionHelper.ServiceIsNotRegistered(type.FullName);
-        return null;
-    }
-
-    public static T Resolve<T>()
-    {
-        if (Resolvers.TryGetValue(typeof(T), out var entry)) {
-            return (T)entry.Resolve();
+        if (Resolvers.TryGetValue(t, out var entry)) {
+            return entry.Resolve() as T;
         }
 
-        ExceptionHelper.ServiceIsNotRegistered(typeof(T).FullName);
-        return default(T);
+        throw new ServiceIsNotRegistered($"Type {t.FullName} is missing in resolver.");
     }
-
-    public static object Resolve(Type type, IOverrides overrides)
-    {
-        if (Resolvers.TryGetValue(type, out var entry)) {
-            return entry.Resolve(overrides);
-        }
-
-        ExceptionHelper.ServiceIsNotRegistered(type.FullName);
-        return null;
-    }
-
-    public static T Resolve<T>(IOverrides overrides)
-    {
-        if (Resolvers.TryGetValue(typeof(T), out var entry)) {
-            return (T)entry.Resolve(overrides);
-        }
-
-        ExceptionHelper.ServiceIsNotRegistered(typeof(T).FullName);
-        return default(T);
-    }
-
-
 
     public static void Dispose()
     {
@@ -104,15 +72,14 @@ public static class IoC
             resolver.Value.Dispose();
         }
     }
+}
 
-    static void AddOrReplace<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, TKey key, TValue value)
+
+public class ServiceIsNotRegistered : Exception
+{
+    public ServiceIsNotRegistered(string message)
+        : base(message)
     {
-        if (dictionary.ContainsKey(key)) {
-            dictionary.Remove(key);
-            dictionary.Add(key, value);
-            return;
-        }
 
-        dictionary.Add(key, value);
     }
 }

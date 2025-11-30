@@ -135,13 +135,6 @@ public class IoCContainerGenerator : IIncrementalGenerator
             CreateCoder(indent, sb, entry.Implementation);
             indent.Pop(); sb.AppendLine($"{indent}}}");
 
-            sb.AppendLine("");
-
-            sb.AppendLine($"{indent}public {entry.Interface.ToGlobalName()} Create(IOverrides overrides)");
-            sb.AppendLine($"{indent}{{"); indent.Push();
-            CreateOverridesCoder(indent, sb, entry.Implementation);
-            indent.Pop(); sb.AppendLine($"{indent}}}");
-
             indent.Pop(); sb.AppendLine($"{indent}}}");
             sb.AppendLine("");
         }
@@ -154,9 +147,9 @@ public class IoCContainerGenerator : IIncrementalGenerator
         sb.AppendLine($"{indent}_is_inited_by_sourcegenerator = true;");
         foreach (var entry in entries) {
             if (entry.IsInstance) {
-                sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new SingletonResolver(() => {entry.InstanceExpression!}));");
+                sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new InstanceResolver(() => {entry.InstanceExpression!}));");
             }
-            else sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new SingletonResolver<{entry.Interface.ToCreatorName()}, {entry.Interface.ToGlobalName()}>());");
+            else sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new GenericResolver<{entry.Interface.ToCreatorName()}, {entry.Interface.ToGlobalName()}>());");
         }
         indent.Pop(); sb.AppendLine($"{indent}}}");
         indent.Pop(); sb.AppendLine($"{indent}}}");
@@ -181,64 +174,10 @@ public class IoCContainerGenerator : IIncrementalGenerator
 
         var constructor = constructorsWithArguments.FirstOrDefault() ?? constructors.First();
         var arguments = constructor.Parameters.Select(o => o.Type).ToArray();
-        var argumentsText = arguments.Select(o => $"IoC.Resolve<{o.ToGlobalName()}>()");
+        var argumentsText = arguments.Select(o => $"IoC.Get<{o.ToGlobalName()}>()");
         sb.AppendLine($"{indent}return new {typeSymbol.ToGlobalName()}({argumentsText.Join()});");
     }
 
-    private static void CreateOverridesCoder(Indent indent, StringBuilder sb, ITypeSymbol typeSymbol)
-    {
-        var members = typeSymbol.GetMembers()
-            .OfType<IMethodSymbol>()
-            .Where(o => o.MethodKind == MethodKind.Constructor)
-            .ToArray();
-
-        var constructor = members.First();
-        if (constructor == null || constructor.Parameters.Length == 0) {
-            // no parameters constructor
-            sb.AppendLine($"{indent}return new {typeSymbol.ToGlobalName()}();");
-            return;
-        }
-
-        for (int i = 0; i < constructor.Parameters.Length; i++) {
-            var p = constructor.Parameters[i];
-            sb.AppendLine($"{indent}var constructor{p.Name.ToLower()}{i}Override = overrides.Constructor.Overrides.TryGetValue(\"{p.Name.ToLower()}\", out var constructor{p.Name.ToLower()}{i}Value);");
-            sb.AppendLine($"{indent}var dependency{p.Name.ToLower()}{i}Override = overrides.Dependency.Overrides.TryGetValue(typeof({p.Type.ToGlobalName()}), out var dependency{p.Name.ToLower()}{i}Func);");
-        }
-
-        sb.AppendLine("");
-        sb.AppendLine($"{indent}var nextOverrides = Overrides.Create();");
-        sb.AppendLine($"{indent}nextOverrides.Dependency = overrides.Dependency;");
-        sb.AppendLine("");
-
-        for (int i = 0; i < constructor.Parameters.Length; i++) {
-            var p = constructor.Parameters[i];
-            var parameterName = $"{p.Name.ToLower()}{i.ToString()}";
-            var parameterType = p.Type.ToGlobalName();
-
-            sb.AppendLine($"{indent}{parameterType} {parameterName} = default;");
-
-            sb.AppendLine($"{indent}if(constructor{parameterName}Override)");
-            sb.AppendLine($"{indent}{{"); indent.Push();
-            sb.AppendLine($"{indent}{parameterName} = ({parameterType})constructor{parameterName}Value;");
-            indent.Pop(); sb.AppendLine($"{indent}}}");
-
-            sb.AppendLine($"{indent}if(!constructor{parameterName}Override && dependency{parameterName}Override)");
-            sb.AppendLine($"{indent}{{"); indent.Push();
-            sb.AppendLine($"{indent}{parameterName} = ({parameterType})dependency{parameterName}Func();");
-            indent.Pop(); sb.AppendLine($"{indent}}}");
-
-            sb.AppendLine($"{indent}if(!constructor{parameterName}Override && !dependency{parameterName}Override)");
-            sb.AppendLine($"{indent}{{"); indent.Push();
-            sb.AppendLine($"{indent}{parameterName} = IoC.Resolve<{parameterType}>(nextOverrides);");
-            indent.Pop(); sb.AppendLine($"{indent}}}");
-        }
-
-        sb.AppendLine("");
-        var parameters = constructor.Parameters
-            .Select((o, i) => $"{o.Name.ToLower()}{i.ToString()}")
-            .Join();
-        sb.AppendLine($"{indent}return new {typeSymbol.ToGlobalName()}({parameters});");
-    }
 
     private static void EmitError(StringBuilder sb, ContainerInfo info, IGrouping<string, ServiceEntry>[] duplicates)
     {
