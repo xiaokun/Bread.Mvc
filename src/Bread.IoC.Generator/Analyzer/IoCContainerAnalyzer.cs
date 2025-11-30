@@ -13,6 +13,7 @@ public class IoCContainerAnalyzer : DiagnosticAnalyzer
         => ImmutableArray<DiagnosticDescriptor>.Empty
             .Add(Descriptors.StatementsNotAllowed)
             .Add(Descriptors.BootstrapIsNotOverrided)
+            .Add(Descriptors.InitBySourceGeneratorNotAllowed)
             .Add(Descriptors.ClassIsNotPartial);
 
     public override void Initialize(AnalysisContext context)
@@ -35,14 +36,12 @@ public class IoCContainerAnalyzer : DiagnosticAnalyzer
                         classDeclaration.Identifier.Text));
             }
 
-
             var methods = classDeclaration
                 .DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
                 .ToArray();
 
             var bootstrapMethod = methods.FirstOrDefault(o => o.Identifier.Text == "Bootstrap");
-           
             if (bootstrapMethod == null) {
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -66,6 +65,16 @@ public class IoCContainerAnalyzer : DiagnosticAnalyzer
                             Descriptors.StatementsNotAllowed,
                             statement.GetLocation()));
                 }
+            }
+
+            var initMethod = methods.FirstOrDefault(o => o.Identifier.Text == "InitBySourceGenerator");
+            if (initMethod != null) {
+                context.ReportDiagnostic(
+                    Diagnostic.Create(
+                        Descriptors.InitBySourceGeneratorNotAllowed,
+                        classDeclaration.GetLocation(),
+                        classDeclaration.Identifier.Text));
+                return;
             }
         }
     }

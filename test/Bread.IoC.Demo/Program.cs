@@ -1,70 +1,28 @@
 // See https://aka.ms/new-console-template for more information
 using Bread.IoC;
+using Bread.IoC.Demo;
+
 
 Console.WriteLine("Hello, World!");
 
-public class  Tes1tModel
-{
-    public string Config { get; set; } = string.Empty;
-    public Tes1tModel(string config)
-    {
-        Config = config;
-    }
-}
-
-public class Test1Contrller : Controller
-{
-    Tes1tModel _model;
-    public Test1Contrller(Tes1tModel model)
-    {
-        _model = model;
-        Console.WriteLine($"TestContrller created with config: {model.Config}");
-    }
-}
+IoC.Init(
+    new Test1Container("Config for Test1"),
+    new Test2Container(),
+    new Test3Container()
+);
 
 
-public class Test2Model
-{
-    public string Config { get; set; } = string.Empty;
+var t1 = IoC.Get<Test1Model>();
+Console.WriteLine($"Resolved Test1Model with config: {t1.Config}");
 
-    public Test2Model()
-    {
-    }
-}
+t1.Config = "Updated Config for Test1";
+Console.WriteLine($"update Test1Model with config: {t1.Config}");
 
-public class Test2Contrller : Controller
-{
-    Test2Model _model;
-    public Test2Contrller(Test2Model model)
-    {
-        _model = model;
-        Console.WriteLine($"TestContrller created with config: {model.Config}");
-    }
-}
+var t1_1 = IoC.Get<Test1Model>();
+Console.WriteLine($"reget Test1Model with config: {t1_1.Config}");
 
+var t2 = IoC.Get<Test2Model>();
+t2.Config = "Config for Test2";
 
-//public partial class TestContainer : Bread.IoC.IoCContainer
-//{
-//    TestModel _model;
-//    public TestContainer(string config) : base()
-//    {
-//        _model = new TestModel(config);
-//    }
-
-//    protected override void Bootstrap(Bread.IoC.IBootstrapper ioc)
-//    {
-//        ioc.Regist<TestModel>(_model);
-//        ioc.Regist<TestContrller>();
-//    }
-//}
-
-
-public partial class Test2Container : Bread.IoC.IoCContainer
-{
-    protected override void Bootstrap(Bread.IoC.IBootstrapper ioc)
-    {
-        ioc.Regist<Test2Model>();
-        ioc.Regist<Test2Contrller>();
-    }
-
-}
+var t3 = IoC.Get<Test3Model>();
+Console.WriteLine($"Resolved Test3Model with config: {t3.Config}");

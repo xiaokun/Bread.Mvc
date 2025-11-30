@@ -114,7 +114,6 @@ public class IoCContainerGenerator : IIncrementalGenerator
         sb.AppendLine("using System.Linq;");
         sb.AppendLine("using System.Collections.Generic;");
         sb.AppendLine("using Bread.IoC;");
-
         sb.AppendLine("");
 
         if (!string.IsNullOrEmpty(info.Namespace)) {
@@ -122,37 +121,40 @@ public class IoCContainerGenerator : IIncrementalGenerator
             sb.AppendLine("{"); indent.Push();
         }
 
-        sb.AppendLine($"{indent}[System.CodeDom.Compiler.GeneratedCode(\"Bread.IoC.Generator\", \"{Version}\")]");  // 4 spaces indent
+        sb.AppendLine($"{indent}[System.CodeDom.Compiler.GeneratedCode(\"Bread.IoC.Generator\", \"{Version}\")]");
         sb.AppendLine($"{indent}public sealed partial class {info.ClassName}");
         sb.AppendLine($"{indent}{{"); indent.Push();
 
         // internal struct for ICoder
         foreach (var entry in entries) {
-            sb.AppendLine($"{indent}private struct {entry.Interface.ToCreatorName()} : ICreator<{entry.Interface.ToGlobalName()}>"); // 8 spaces indent
+            sb.AppendLine($"{indent}private struct {entry.Interface.ToCreatorName()} : ICreator<{entry.Interface.ToGlobalName()}>");
             sb.AppendLine($"{indent}{{"); indent.Push();
 
-            sb.AppendLine($"{indent}public {entry.Interface.ToGlobalName()} Create()"); // 12 spaces indent
+            sb.AppendLine($"{indent}public {entry.Interface.ToGlobalName()} Create()");
             sb.AppendLine($"{indent}{{"); indent.Push();
-            CreateCoder(indent, sb, entry.Implementation); // 16 spaces indent
+            CreateCoder(indent, sb, entry.Implementation);
             indent.Pop(); sb.AppendLine($"{indent}}}");
 
             sb.AppendLine("");
 
-            sb.AppendLine($"{indent}public {entry.Interface.ToGlobalName()} Create(IOverrides overrides)"); // 12 spaces indent
+            sb.AppendLine($"{indent}public {entry.Interface.ToGlobalName()} Create(IOverrides overrides)");
             sb.AppendLine($"{indent}{{"); indent.Push();
-            CreateOverridesCoder(indent, sb, entry.Implementation); // 16 spaces indent
+            CreateOverridesCoder(indent, sb, entry.Implementation);
             indent.Pop(); sb.AppendLine($"{indent}}}");
 
             indent.Pop(); sb.AppendLine($"{indent}}}");
             sb.AppendLine("");
         }
 
-        // constructor
-        sb.AppendLine($"{indent}public {info.ClassName}()"); // 8 spaces indent
+        // init method
+        sb.AppendLine($"{indent}bool _is_inited_by_sourcegenerator = false;");
+        sb.AppendLine($"{indent}protected override void InitBySourceGenerator()");
         sb.AppendLine($"{indent}{{"); indent.Push();
+        sb.AppendLine($"{indent}if(_is_inited_by_sourcegenerator) return;");
+        sb.AppendLine($"{indent}_is_inited_by_sourcegenerator = true;");
         foreach (var entry in entries) {
             if (entry.IsInstance) {
-                sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new SingletonResolver(s => {entry.InstanceExpression!}));");
+                sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new SingletonResolver(() => {entry.InstanceExpression!}));");
             }
             else sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new SingletonResolver<{entry.Interface.ToCreatorName()}, {entry.Interface.ToGlobalName()}>());");
         }
@@ -203,8 +205,10 @@ public class IoCContainerGenerator : IIncrementalGenerator
             sb.AppendLine($"{indent}var dependency{p.Name.ToLower()}{i}Override = overrides.Dependency.Overrides.TryGetValue(typeof({p.Type.ToGlobalName()}), out var dependency{p.Name.ToLower()}{i}Func);");
         }
 
+        sb.AppendLine("");
         sb.AppendLine($"{indent}var nextOverrides = Overrides.Create();");
         sb.AppendLine($"{indent}nextOverrides.Dependency = overrides.Dependency;");
+        sb.AppendLine("");
 
         for (int i = 0; i < constructor.Parameters.Length; i++) {
             var p = constructor.Parameters[i];
@@ -229,6 +233,7 @@ public class IoCContainerGenerator : IIncrementalGenerator
             indent.Pop(); sb.AppendLine($"{indent}}}");
         }
 
+        sb.AppendLine("");
         var parameters = constructor.Parameters
             .Select((o, i) => $"{o.Name.ToLower()}{i.ToString()}")
             .Join();

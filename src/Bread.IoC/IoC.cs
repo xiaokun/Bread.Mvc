@@ -21,6 +21,9 @@ public abstract class IoCContainer
     internal protected readonly Dictionary<Type, IResolver> Resolvers = new();
 
     protected abstract void Bootstrap(IBootstrapper ioc);
+
+    // used by SourceGenerator
+    internal protected virtual void InitBySourceGenerator() { }
 }
 
 
@@ -31,7 +34,8 @@ public static class IoC
     public static void Init(params IoCContainer[] containers)
     {
         foreach (var c in containers) {
-           foreach(var resolver in c.Resolvers) {
+            c.InitBySourceGenerator();
+            foreach (var resolver in c.Resolvers) {
                 Resolvers.AddOrReplace(resolver.Key, resolver.Value);
             }
         }

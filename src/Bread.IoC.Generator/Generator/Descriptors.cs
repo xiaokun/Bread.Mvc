@@ -44,4 +44,13 @@ public class Descriptors
         "ZeroIoc",
         DiagnosticSeverity.Error,
         true);
+
+
+    public static readonly DiagnosticDescriptor InitBySourceGeneratorNotAllowed = new(
+       "ZI007",
+       "InitBySourceGenerator not allowed by user",
+       "InitBySourceGenerator not allowed by user",
+       "ZeroIoc",
+       DiagnosticSeverity.Error,
+       true);
 }
