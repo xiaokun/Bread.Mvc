@@ -1,8 +1,17 @@
-namespace Bread.IoC;
+namespace Bread.Ioc;
 
+/// <summary>
+/// cannot be resolved by IoC container
+/// </summary>
 public interface IHiddenInIoC { }
 
-public class Controller : IHiddenInIoC { }
+/// <summary>
+/// Represents a contract for an auto-generated instance of a type.
+/// </summary>
+/// <remarks>This interface is typically used as a marker or base for types that are dynamically created  or
+/// resolved at runtime. Implementing this interface indicates that the type is intended  to be instantiated
+/// automatically by a dependency injection container or a similar mechanism.</remarks>
+public interface IAutoInstance { }
 
 /// <summary>
 /// Mock methods for registering dependencies used only by Bread.IoC SourceGenerator.
@@ -45,7 +54,7 @@ public static class IoC
         }
 
         foreach (var type in Resolvers.Keys) {
-            if (type.IsSubclassOf(typeof(Controller))) {
+            if (type.IsSubclassOf(typeof(IAutoInstance))) {
                 var value = Resolvers[type];
                 _ = value.Resolve();
             }

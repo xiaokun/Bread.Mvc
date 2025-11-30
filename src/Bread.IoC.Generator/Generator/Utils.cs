@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using System.Text;
 
-namespace Bread.IoC.Generator;
+namespace Bread.Ioc.Generator;
 
 public static class Utils
 {
@@ -19,7 +19,7 @@ public static class Utils
         }
     }
 
-    public static ITypeSymbol GetTypeSymbol(this SymbolInfo info)
+    public static ITypeSymbol? GetTypeSymbol(this SymbolInfo info)
     {
         switch (info.Symbol) {
             case ITypeSymbol type:

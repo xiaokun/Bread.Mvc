@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Bread.IoC.Generator;
+namespace Bread.Ioc.Generator;
 
 public class Descriptors
 {
@@ -50,6 +50,14 @@ public class Descriptors
        "ZI007",
        "InitBySourceGenerator not allowed by user",
        "InitBySourceGenerator not allowed by user",
+       "ZeroIoc",
+       DiagnosticSeverity.Error,
+       true);
+
+    public static readonly DiagnosticDescriptor ConstructorNotInvokeBase = new(
+       "ZI007",
+       "Constructors in class which sub from Controller should invoke base constructor",
+       "Constructors in class which sub from Controller should invoke base constructor",
        "ZeroIoc",
        DiagnosticSeverity.Error,
        true);

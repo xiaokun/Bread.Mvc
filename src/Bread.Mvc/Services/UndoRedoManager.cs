@@ -1,3 +1,5 @@
+using Bread.Ioc;
+
 namespace Bread.Mvc;
 
 public static class UndoCommands
@@ -468,10 +470,13 @@ public class UndoRedoController : Controller
 {
     UndoRedoMolde _model;
 
-    public UndoRedoController(UndoRedoMolde model)
+    public UndoRedoController(UndoRedoMolde model) : base()
     {
         _model = model;
+    }
 
+    protected override void OnInitialize()
+    {
         UndoCommands.Undo.Enable = false;
         UndoCommands.Redo.Enable = false;
         UndoCommands.Undo.Event += Undo_Event;
@@ -480,7 +485,6 @@ public class UndoRedoController : Controller
         UndoCommands.BeginGroup.Event += BeginGroup_Event;
         UndoCommands.EndGroup.Event += EndGroup_Event;
     }
-
 
     private void Redo_Event()
     {

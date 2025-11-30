@@ -1,3 +1,5 @@
+using Bread.Ioc;
+
 namespace Bread.Mvc;
 
 /// <summary>

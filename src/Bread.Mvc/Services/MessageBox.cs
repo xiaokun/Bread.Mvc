@@ -1,4 +1,6 @@
-﻿namespace Bread.Mvc;
+using Bread.Ioc;
+
+namespace Bread.Mvc;
 
 /// <summary>
 /// 弹出消息对话框，需要用户手动关闭

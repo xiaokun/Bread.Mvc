@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Text;
 
-namespace Bread.IoC.Generator;
+namespace Bread.Ioc.Generator;
 
 internal record ContainerInfo(string Namespace, string ClassName, bool IsPartial);
 
@@ -113,7 +113,7 @@ public class IoCContainerGenerator : IIncrementalGenerator
         sb.AppendLine("using System;");
         sb.AppendLine("using System.Linq;");
         sb.AppendLine("using System.Collections.Generic;");
-        sb.AppendLine("using Bread.IoC;");
+        sb.AppendLine("using Bread.Ioc;");
         sb.AppendLine("");
 
         if (!string.IsNullOrEmpty(info.Namespace)) {
@@ -121,7 +121,7 @@ public class IoCContainerGenerator : IIncrementalGenerator
             sb.AppendLine("{"); indent.Push();
         }
 
-        sb.AppendLine($"{indent}[System.CodeDom.Compiler.GeneratedCode(\"Bread.IoC.Generator\", \"{Version}\")]");
+        sb.AppendLine($"{indent}[System.CodeDom.Compiler.GeneratedCode(\"Bread.Ioc.Generator\", \"{Version}\")]");
         sb.AppendLine($"{indent}public sealed partial class {info.ClassName}");
         sb.AppendLine($"{indent}{{"); indent.Push();
 

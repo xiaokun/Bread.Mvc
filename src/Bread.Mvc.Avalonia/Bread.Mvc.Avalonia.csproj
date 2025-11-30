@@ -9,7 +9,6 @@
 
 	<ItemGroup>
 		<PackageReference Include="Avalonia.Desktop" Version="11.3.6" />
-		<PackageReference Include="Bread.Mvc" Version="1.5.6.1" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -17,6 +16,10 @@
 	    <Pack>True</Pack>
 	    <PackagePath>\</PackagePath>
 	  </None>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\Bread.Mvc\Bread.Mvc.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-namespace Bread.IoC;
+namespace Bread.Ioc;
 
 public interface IResolver : IDisposable
 {

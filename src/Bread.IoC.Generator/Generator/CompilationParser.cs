@@ -1,10 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace Bread.IoC.Generator;
+namespace Bread.Ioc.Generator;
 
 internal record struct InvocationEntry(string InvocationText, string? TargetSymbol, string TreeFilePath);
 

@@ -1,5 +1,4 @@
 <Project>
-
 	<PropertyGroup>
 		<Title>$(AssemblyName)</Title>
 		<OutputType>Library</OutputType>
@@ -8,7 +7,6 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 	</PropertyGroup>
-
     <PropertyGroup>
         <Version>1.5.7</Version>
         <Authors>fuxiaokun</Authors>

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Bread.Ioc;
 
 namespace Bread.Mvc;
 
@@ -71,8 +72,9 @@ public static class ReactiveExtensions
 
         try {
             // Make an initial call
-            if (IoC.MainThread != null && IoC.MainThread.IsInvokeRequired)
-                IoC.MainThread.Invoke(callback);
+            var ui = IoC.Get<IUIDispatcher>();
+            if (ui.IsInvokeRequired)
+                ui.Invoke(callback);
             else callback();
         }
         catch (Exception ex) {
@@ -101,11 +103,13 @@ public static class ReactiveExtensions
 
             if (callbacks.Count == 0) return;
 
+            var ui = IoC.Get<IUIDispatcher>();
             // Call the subscription's callbacks
             foreach (var action in callbacks) {
                 try {
-                    if (IoC.MainThread != null && IoC.MainThread.IsInvokeRequired)
-                        IoC.MainThread.Invoke(action);
+                   
+                    if (ui.IsInvokeRequired)
+                        ui.Invoke(action);
                     else action();
                 }
                 catch (Exception ex) {
@@ -144,9 +148,10 @@ public static class ReactiveExtensions
         }
 
         try {
+            var ui = IoC.Get<IUIDispatcher>();
             // Make an initial call
-            if (IoC.MainThread != null && IoC.MainThread.IsInvokeRequired)
-                IoC.MainThread.Invoke(callback);
+            if (ui.IsInvokeRequired)
+                ui.Invoke(callback);
             else callback();
         }
         catch (Exception ex) {
@@ -178,8 +183,9 @@ public static class ReactiveExtensions
             // Call the subscription's callbacks
             foreach (var action in callbacks) {
                 try {
-                    if (IoC.MainThread != null && IoC.MainThread.IsInvokeRequired)
-                        IoC.MainThread.Invoke(action);
+                    var ui = IoC.Get<IUIDispatcher>();
+                    if (ui.IsInvokeRequired)
+                        ui.Invoke(action);
                     else action();
                 }
                 catch (Exception ex) {

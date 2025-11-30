@@ -1,4 +1,4 @@
-namespace Bread.IoC.Generator;
+namespace Bread.Ioc.Generator;
 
 internal class Indent
 {
