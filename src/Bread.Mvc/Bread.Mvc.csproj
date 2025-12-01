@@ -16,8 +16,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\Bread.IoC.Generator\Bread.Ioc.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
-	  <ProjectReference Include="..\Bread.IoC\Bread.Ioc.csproj" />
+		<PackageReference Include="Bread.Ioc" Version="1.5.9" />
+		<PackageReference Include="Bread.Ioc.Generator" Version="1.5.9" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <ProjectReference Include="..\Bread.Utility\Bread.Utility.csproj" />
 	</ItemGroup>
 

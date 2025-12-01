@@ -1,4 +1,4 @@
-namespace Bread.IoC.Demo;
+namespace Bread.Ioc.Demo;
 
 public class Test3Model
 {
@@ -11,7 +11,7 @@ public class Test3Model
     }
 }
 
-public class Test3Contrller : Controller
+public class Test3Contrller
 {
     Test3Model _model;
     public Test3Contrller(Test3Model model)
@@ -21,9 +21,9 @@ public class Test3Contrller : Controller
     }
 }
 
-public partial class Test3Container : Bread.IoC.IoCContainer
+public partial class Test3Container : Bread.Ioc.IoCContainer
 {
-    protected override void Bootstrap(Bread.IoC.IBootstrapper ioc)
+    protected override void Bootstrap(Bread.Ioc.IBootstrapper ioc)
     {
         ioc.Regist<Test3Model>();
         ioc.Regist<Test3Contrller>();

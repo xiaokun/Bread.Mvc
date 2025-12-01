@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Bread.IoC.Demo;
+namespace Bread.Ioc.Demo;
 
 
 public class Test2Model
@@ -16,7 +16,7 @@ public class Test2Model
     }
 }
 
-public class Test2Contrller : Controller
+public class Test2Contrller
 {
     Test2Model _model;
     public Test2Contrller(Test2Model model)
@@ -26,9 +26,9 @@ public class Test2Contrller : Controller
     }
 }
 
-public partial class Test2Container : Bread.IoC.IoCContainer
+public partial class Test2Container : Bread.Ioc.IoCContainer
 {
-    protected override void Bootstrap(Bread.IoC.IBootstrapper ioc)
+    protected override void Bootstrap(Bread.Ioc.IBootstrapper ioc)
     {
         ioc.Regist<Test2Model>();
         ioc.Regist<Test2Contrller>();

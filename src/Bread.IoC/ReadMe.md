@@ -80,40 +80,6 @@ class Program
 }
 ```
 
-
-### 4. Use Controllers with `OnInitialize`
-
-Controllers automatically invoke the `OnInitialize` method to ensure proper initialization:
-
-```
-using Bread.Mvc;
-
-public class MyController : Controller 
-{ 
-	protected override void OnInitialize() 
-	{ 
-		Console.WriteLine("Controller initialized!"); 
-	} 
-}
-
-```
-
-
-## Advanced Features
-
-### Source Generator
-
-`Bread.IoC` includes a Source Generator that automatically detects and registers dependencies. To enable this feature, reference the `Bread.IoC.Generator` project as an analyzer in your `.csproj` file:
-
-```
-<ProjectReference Include="..\Bread.IoC.Generator\Bread.IoC.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-```
-
-### Native AOT Support
-
-`Bread.IoC` is fully compatible with .NET Native AOT, making it ideal for high-performance scenarios.
-
-
 ## License
 
 This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).

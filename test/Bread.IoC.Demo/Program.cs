@@ -1,6 +1,6 @@
 // See https://aka.ms/new-console-template for more information
-using Bread.IoC;
-using Bread.IoC.Demo;
+using Bread.Ioc;
+using Bread.Ioc.Demo;
 
 
 Console.WriteLine("Hello, World!");
@@ -10,6 +10,7 @@ IoC.Init(
     new Test2Container(),
     new Test3Container()
 );
+
 
 
 var t1 = IoC.Get<Test1Model>();

@@ -29,7 +29,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Utility.Test", "test\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Ioc", "src\Bread.IoC\Bread.Ioc.csproj", "{0BF7C3B3-6C09-4F52-8C71-72F3EE475317}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.IoC.Demo", "test\Bread.IoC.Demo\Bread.IoC.Demo.csproj", "{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Ioc.Demo", "test\Bread.IoC.Demo\Bread.Ioc.Demo.csproj", "{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Ioc.Generator", "src\Bread.IoC.Generator\Bread.Ioc.Generator.csproj", "{6AAF9806-BE2D-CDD4-F72D-B535C9870681}"
 EndProject

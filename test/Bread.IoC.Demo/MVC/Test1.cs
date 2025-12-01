@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Bread.IoC.Demo;
+namespace Bread.Ioc.Demo;
 
 public class Test1Model
 {
@@ -16,7 +16,7 @@ public class Test1Model
     }
 }
 
-public class Test1Contrller : Controller
+public class Test1Contrller
 {
     Test1Model _t1;
     Test3Model _t3;
@@ -24,12 +24,13 @@ public class Test1Contrller : Controller
     {
         _t1 = t1;
         _t3 = t3;
-        Console.WriteLine($"Test1Contrller created with t1 config: {t1.Config} and t3");
+
+        Console.WriteLine($"Test1Contrller-1 created with t1 config: {t1.Config} and t3 config: {t3.Config}");
     }
 }
 
 
-public partial class Test1Container : Bread.IoC.IoCContainer
+public partial class Test1Container : Bread.Ioc.IoCContainer
 {
     Test1Model _model;
     public Test1Container(string config)
@@ -37,7 +38,7 @@ public partial class Test1Container : Bread.IoC.IoCContainer
         _model = new Test1Model(config);
     }
 
-    protected override void Bootstrap(Bread.IoC.IBootstrapper ioc)
+    protected override void Bootstrap(Bread.Ioc.IBootstrapper ioc)
     {
         ioc.Regist<Test1Model>(_model);
         ioc.Regist<Test1Contrller>();
