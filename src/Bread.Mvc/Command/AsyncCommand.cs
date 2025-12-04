@@ -1,4 +1,4 @@
-﻿namespace Bread.Mvc;
+namespace Bread.Mvc;
 
 public class AsyncCommandBase
 {
@@ -16,7 +16,7 @@ public class AsyncCommand : AsyncCommandBase
 {
     public event Action? Event;
 
-    public AsyncEvent? AsyncEvent = null!;
+    public AsyncEvent? AsyncEvent;
 
     public AsyncCommand(string cmdName, string action) : base(cmdName, action) { }
 
@@ -43,7 +43,7 @@ public class AsyncCommand<T> : AsyncCommandBase
 {
     public event Action<T>? Event;
 
-    public AsyncEvent<T>? AsyncEvent = null!;
+    public AsyncEvent<T>? AsyncEvent;
 
     public AsyncCommand(string cmdName, string action) : base(cmdName, action) { }
 
@@ -72,7 +72,7 @@ public class AsyncCommand<T1, T2> : AsyncCommandBase
 {
     public event Action<T1, T2>? Event;
 
-    public AsyncEvent<T1, T2>? AsyncEvent = null!;
+    public AsyncEvent<T1, T2>? AsyncEvent;
 
     public AsyncCommand(string cmdName, string action) : base(cmdName, action) { }
 
@@ -99,7 +99,7 @@ public class AsyncCommand<T1, T2, T3> : AsyncCommandBase
 {
     public event Action<T1, T2, T3>? Event;
 
-    public AsyncEvent<T1, T2, T3>? AsyncEvent = null!;
+    public AsyncEvent<T1, T2, T3>? AsyncEvent;
 
     public AsyncCommand(string cmdName, string action) : base(cmdName, action) { }
 
@@ -126,7 +126,7 @@ public class AsyncCommand<T1, T2, T3, T4> : AsyncCommandBase
 {
     public event Action<T1, T2, T3, T4>? Event;
 
-    public AsyncEvent<T1, T2, T3, T4>? AsyncEvent = null!;
+    public AsyncEvent<T1, T2, T3, T4>? AsyncEvent;
 
     public AsyncCommand(string cmdName, string action) : base(cmdName, action) { }
 

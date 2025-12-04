@@ -96,7 +96,7 @@ public static class Log
         _isOpened = false;
         _logPath = null;
         _basePath = null;
-        _fileIndex = -1;
+        _fileIndex = 0;
         _lineCount = 0;
 
         if (_loger != null) {
