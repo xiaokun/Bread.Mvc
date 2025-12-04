@@ -22,8 +22,8 @@ Console.WriteLine($"update Test1Model with config: {t1.Config}");
 var t1_1 = IoC.Get<Test1Model>();
 Console.WriteLine($"reget Test1Model with config: {t1_1.Config}");
 
-var t2 = IoC.Get<Test2Model>();
-t2.Config = "Config for Test2";
+var t2 = IoC.Get<ITest2Model>();
+Console.WriteLine($"reget Test2Model with config: {t2.Config}");
 
 var t3 = IoC.Get<Test3Model>();
 Console.WriteLine($"Resolved Test3Model with config: {t3.Config}");

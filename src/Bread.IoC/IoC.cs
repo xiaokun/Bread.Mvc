@@ -54,7 +54,7 @@ public static class IoC
         }
 
         foreach (var type in Resolvers.Keys) {
-            if (type.IsSubclassOf(typeof(IAutoInstance))) {
+            if (type.GetInterfaces().Any(static x => x == typeof(IAutoInstance))) {
                 var value = Resolvers[type];
                 _ = value.Resolve();
             }
@@ -69,7 +69,7 @@ public static class IoC
         }
 
         if (Resolvers.TryGetValue(t, out var entry)) {
-            var o =  entry.Resolve() as T;
+            var o = entry.Resolve() as T;
             if (o != null) {
                 return o;
             }
@@ -80,7 +80,7 @@ public static class IoC
 
     public static void Dispose()
     {
-        foreach(var resolver in Resolvers) {
+        foreach (var resolver in Resolvers) {
             resolver.Value.Dispose();
         }
     }

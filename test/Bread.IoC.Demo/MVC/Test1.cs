@@ -40,7 +40,7 @@ public partial class Test1Container : Bread.Ioc.IoCContainer
 
     protected override void Bootstrap(Bread.Ioc.IBootstrapper ioc)
     {
-        ioc.Regist<Test1Model>(_model);
+        ioc.Regist(_model);
         ioc.Regist<Test1Contrller>();
     }
 }

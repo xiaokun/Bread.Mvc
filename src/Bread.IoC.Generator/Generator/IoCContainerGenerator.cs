@@ -147,7 +147,7 @@ public class IoCContainerGenerator : IIncrementalGenerator
         sb.AppendLine($"{indent}_is_inited_by_sourcegenerator = true;");
         foreach (var entry in entries) {
             if (entry.IsInstance) {
-                sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new InstanceResolver(() => {entry.InstanceExpression!}));");
+                sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new InstanceResolver({entry.InstanceExpression!}));");
             }
             else sb.AppendLine($"{indent}Resolvers.Add(typeof({entry.Interface.ToGlobalName()}), new GenericResolver<{entry.Interface.ToCreatorName()}, {entry.Interface.ToGlobalName()}>());");
         }

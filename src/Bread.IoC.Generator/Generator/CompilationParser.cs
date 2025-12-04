@@ -100,61 +100,50 @@ internal class CompilationParser
 
         foreach (var inv in invocations) {
             if (inv == null) continue;
+            if (inv.Expression is not MemberAccessExpressionSyntax mae) continue;
+            if (mae.Name.Identifier.Text != "Regist") continue;
 
             // semantic model for this invocation
             var tree = inv.SyntaxTree;
             var model = _compilation.GetSemanticModel(tree);
 
-            // expression can be:
-            //  - ioc.Regist<T>()
-            //  - Regist<T>()
-            // so inspect MemberAccessExpression or GenericName directly
-            GenericNameSyntax? generic = null;
-            if (inv.Expression is MemberAccessExpressionSyntax member) {
-                generic = member.Name as GenericNameSyntax;
-            }
-            else if (inv.Expression is GenericNameSyntax gn) {
-                generic = gn;
-            }
-            else if (inv.Expression is IdentifierNameSyntax id && id.Identifier.Text == "Regist") {
-                // Regist without type args: unlikely given IBootstrapper signature, skip
-                generic = null;
-            }
-
-            if (generic == null) continue;
-            if (generic.Identifier.Text != "Regist") continue;
-
-            // parse type arguments
-            var args = generic.TypeArgumentList.Arguments;
-            ITypeSymbol? interfaceSymbol = null;
-            ITypeSymbol? implementationSymbol = null;
-            bool isInstance = inv.ArgumentList.Arguments.Count > 0;
+            bool isInstance = false;
             string? instanceExpression = null;
-
-            if (args.Count == 1) {
-                // Regist<TImplementation>() or Regist<TImplementation>(instance)
-                var t = model.GetTypeInfo(args[0]).Type;
-                implementationSymbol = t;
-                interfaceSymbol = t; // implicit mapping to itself
-            }
-            else if (args.Count == 2) {
-                var tIntf = model.GetTypeInfo(args[0]).Type;
-                var tImpl = model.GetTypeInfo(args[1]).Type;
-                interfaceSymbol = tIntf;
-                implementationSymbol = tImpl;
-            }
-            else {
-                // unexpected shape - skip
-                continue;
-            }
-
-            if (isInstance) {
-                // try to get instance expression text and its type
+            var args = inv.ArgumentList.Arguments;
+            if (args.Count() > 1) continue; // only single argument or none supported
+            if (args.Count() == 1) {
+                // Regist<TImplementation>(instance) or Regist(instance)
+                isInstance = true;
                 var firstArg = inv.ArgumentList.Arguments[0];
                 instanceExpression = firstArg.ToString();
+            }
+
+            ITypeSymbol? interfaceSymbol = null;
+            ITypeSymbol? implementationSymbol = null;
+            if (mae.Name is GenericNameSyntax gns) {
+                var targs = gns.TypeArgumentList.Arguments;
+                if (targs.Count == 1) {
+                    // Regist<TImplementation>() or Regist<TImplementation>(instance)
+                    var t = model.GetTypeInfo(targs[0]).Type;
+                    implementationSymbol = t;
+                    interfaceSymbol = t; // implicit mapping to itself
+                }
+                else if (targs.Count == 2) {
+                    // Regist<IInterface, TImplementation>()
+                    var tIntf = model.GetTypeInfo(targs[0]).Type;
+                    var tImpl = model.GetTypeInfo(targs[1]).Type;
+                    interfaceSymbol = tIntf;
+                    implementationSymbol = tImpl;
+                }
+            }
+
+            if (isInstance && implementationSymbol == null) {
+                // try to get instance expression text and its type
+                var firstArg = inv.ArgumentList.Arguments[0];
                 var instType = model.GetTypeInfo(firstArg.Expression).Type;
-                if (implementationSymbol == null && instType != null) {
+                if (instType != null) {
                     implementationSymbol = instType;
+                    interfaceSymbol = instType;
                 }
             }
 

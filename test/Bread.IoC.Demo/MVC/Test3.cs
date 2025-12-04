@@ -4,8 +4,8 @@ public class Test3Model
 {
     public string Config => _t2.Config;
 
-    private Test2Model _t2;
-    public Test3Model(Test2Model t2)
+    private ITest2Model _t2;
+    public Test3Model(ITest2Model t2)
     {
         _t2 = t2;
     }

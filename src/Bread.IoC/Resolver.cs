@@ -38,7 +38,7 @@ public sealed class GenericResolver<TCreator, TType> : IResolver where TCreator 
 
             var creator = default(TCreator);
             _cache = creator.Create();
-            if(_cache == null) {
+            if (_cache == null) {
                 throw new InvalidOperationException($"Creator of type {typeof(TCreator).FullName} returned null for type {typeof(TType).FullName}.");
             }
             _resolve = () => _cache;
@@ -61,36 +61,17 @@ public sealed class GenericResolver<TCreator, TType> : IResolver where TCreator 
 
 public sealed class InstanceResolver : IResolver
 {
-    private readonly Func<object> _activator;
-    private object? _cache = null;
-    private bool _disposed = false;
-    private Func<object> _resolve;
+    private object _instance;
+    private bool _disposed;
 
-    public InstanceResolver(Func<object> activator)
+    public InstanceResolver(object instance)
     {
-        _activator = activator;
-        _resolve = ResolveInternal;
+        _instance = instance;
     }
 
     public object Resolve()
     {
-        return _resolve();
-    }
-
-    private object ResolveInternal()
-    {
-        lock (_activator) {
-            if (_cache != null) {
-                return _cache;
-            }
-
-            _cache = _activator();
-            if (_cache == null) {
-                throw new InvalidOperationException($"activator returned null for instance");
-            }
-            _resolve = () => _cache;
-            return _cache;
-        }
+        return _instance;
     }
 
     public void Dispose()
@@ -99,7 +80,7 @@ public sealed class InstanceResolver : IResolver
             throw new ObjectDisposedException("Instance resolver was disposed. It may happen because the scope was disposed.");
         }
 
-        if (_cache != null && _cache is IDisposable disposable) {
+        if (_instance != null && _instance is IDisposable disposable) {
             _disposed = true;
             disposable.Dispose();
         }
