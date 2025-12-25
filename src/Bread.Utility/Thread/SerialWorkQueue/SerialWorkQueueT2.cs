@@ -21,7 +21,6 @@ public class SerialWorkQueue<T1, T2> : IDisposable
     ConcurrentQueue<SerialWorkQueueAction> _topTasks;
 
     bool _isStarted = false;
-    bool _isStopRequestd = false;
     string _moduleName;
 
     AutoResetEvent _waitEvent = new AutoResetEvent(false);
@@ -43,7 +42,6 @@ public class SerialWorkQueue<T1, T2> : IDisposable
     public void Start()
     {
         if (_isStarted) return;
-        _isStopRequestd = false;
         _isStarted = true;
         ThreadPool.QueueUserWorkItem(new WaitCallback(MainThread));
     }
@@ -54,7 +52,6 @@ public class SerialWorkQueue<T1, T2> : IDisposable
         _isStarted = false;
 
         try {
-            _isStopRequestd = true;
             var success = _cancelEvent.WaitOne(timeout);
             if (success == false) {
                 Log.Error($"{nameof(SerialWorkQueue)}:{_moduleName} stop timeout", "[UTL]");
@@ -75,7 +72,7 @@ public class SerialWorkQueue<T1, T2> : IDisposable
     /// <param name="name"></param>
     public void QueueTask(Action<T1, T2> task, T1 p1, T2 p2, string? name = null)
     {
-        if (!_isStarted || _isStopRequestd) return;
+        if (!_isStarted) return;
         _tasks.Enqueue(new(name, task, p1, p2));
         _waitEvent.Set();
     }
@@ -87,7 +84,7 @@ public class SerialWorkQueue<T1, T2> : IDisposable
     /// <param name="name"></param>
     public void InsertTask(Action<T1, T2> task, T1 p1, T2 p2, string? name = null)
     {
-        if (!_isStarted || _isStopRequestd) return;
+        if (!_isStarted) return;
         _topTasks.Enqueue(new(name, task, p1, p2));
         _waitEvent.Set();
     }
@@ -96,7 +93,7 @@ public class SerialWorkQueue<T1, T2> : IDisposable
     {
         try {
             while (true) {
-                if (_isStopRequestd) {
+                if (_isStarted == false && _tasks.Count() == 0 && _topTasks.Count() == 0) {
                     _cancelEvent.Set();
                     return;
                 }
