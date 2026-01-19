@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Mail;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -162,9 +163,10 @@ public static class StringHelper
     /// 检测含有中文字符串的实际长度 
     /// </summary> 
     /// <param name="str">字符串</param> 
-    public static int GetChineseLength(string str)
+    public static int GetChineseLength(string? str)
     {
-        System.Text.ASCIIEncoding n = new System.Text.ASCIIEncoding();
+        if (str.IsBlank()) return 0;
+        ASCIIEncoding n = new ASCIIEncoding();
         byte[] b = n.GetBytes(str);
         int l = 0; // l 为字符串之实际长度 
         for (int i = 0; i <= b.Length - 1; i++) {
@@ -184,10 +186,12 @@ public static class StringHelper
     /// </summary>
     /// <param name="input">输入的字符串</param>
     /// <returns></returns>
-    public static List<string> GetTelephoneList(string input)
+    public static List<string> GetTelephoneList(string? input)
     {
         //集合存放提取出来的电话号码
         List<string> list = new List<string>();
+
+        if(input.IsBlank()) return list;
 
         /*
          * 正则表达式提取
@@ -211,5 +215,144 @@ public static class StringHelper
         }
 
         return list;
+    }
+
+
+    /// <summary>
+    /// Returns only numbers of a string
+    /// </summary>
+    /// <param name="text"></param>
+    /// <returns></returns>
+    public static string GetNumbersOnly(string? text)
+    {
+        if (text.IsBlank()) return string.Empty;
+        return new string(text.Where(char.IsDigit).ToArray());
+    }
+
+    /// <summary>
+    /// Returns only letters of a tring
+    /// </summary>
+    /// <param name="text"></param>
+    /// <returns></returns>
+    public static string GetLettersOnly(string? text)
+    {
+        if (text.IsBlank()) return string.Empty;
+        return new string(text.Where(char.IsLetter).ToArray());
+    }
+
+    /// <summary>
+    /// Returns only letter or numbers of a tring
+    /// </summary>
+    /// <param name="text"></param>
+    /// <returns></returns>
+    public static string GetLettersAndNumbers(string? text)
+    {
+        if (text.IsBlank()) return string.Empty;
+        return new string(text.Where(char.IsLetterOrDigit).ToArray());
+    }
+
+
+    ///<summary>
+    ///Checks if a given string contains only number. If any char is not numeric, the return is false.
+    ///</summary>
+    public static bool IsNumberOnly(string? text)
+    {
+        if (text.IsBlank()) return false;
+        return text.All(c => c >= '0' && c <= '9');
+    }
+
+    /// <summary>
+    /// Verifies if password has at least::
+    /// - 1 Uppercase character
+    /// - 1 Lowercase character
+    /// - 1 Number
+    /// - 1 Special character (!@#$%^&*)
+    /// </summary>
+    /// <param name="password"></param>
+    /// <returns>True if password is strong</returns>
+    public static bool IsStrongPassword(string password)
+    {
+        if (password.IsBlank()) return false;
+
+        var rgx = new Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#\$%\^&\*])(?=.{8,})");
+        return rgx.IsMatch(password);
+    }
+
+
+    ///<summary>
+    ///Check if the given string is a valid email address
+    ///</summary>
+    public static bool IsValidEmail(string text)
+    {
+        try {
+            var addr = new MailAddress(text);
+            return addr.Address == text;
+        }
+        catch {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Check if given string is a valid date
+    /// </summary>
+    /// <param name="date">Date (dd/MM/yyyy)</param>
+    /// <returns></returns>
+    public static bool IsValidDate(string date)
+    {
+        try {
+            const string pattern = @"(0[1-9]|[1-2][0-9]|3[0-1])/(0[1-9]|1[0-2])/[0-9]{4}";
+            var rx = new Regex(pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+            if (!rx.Match(date).Success)
+                return false;
+
+            Convert.ToDateTime(date);
+        }
+        catch {
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Check if given string is a valid date
+    /// </summary>
+    /// <param name="date">Date string</param>
+    /// <param name="format">Date format. Default: dd/MM/yyyy</param>
+    /// <returns></returns>
+    public static bool IsValidDate(string date, string format)
+    {
+        var parts = format.ToLower().Split('/', '-');
+        var dates = date.Split('/', '-');
+
+        if (parts.Length != 3)
+            throw new Exception("Invalid format!");
+
+        try {
+            int day = 0, mon = 0, year = 0;
+
+            for (var i = 0; i < 3; i++) {
+                if (parts[i].Contains("d"))
+                    day = Convert.ToInt32(dates[i]);
+                else if (parts[i].Contains("m"))
+                    mon = Convert.ToInt32(dates[i]);
+                else if (parts[i].Contains("y"))
+                    year = Convert.ToInt32(dates[i]);
+                else
+                    return false;
+            }
+
+            if (day == 0 || mon == 0 || year == 0)
+                throw new Exception("Invalid format!");
+
+            new DateTime(year, mon, day);
+        }
+        catch {
+            return false;
+        }
+
+        return true;
     }
 }
