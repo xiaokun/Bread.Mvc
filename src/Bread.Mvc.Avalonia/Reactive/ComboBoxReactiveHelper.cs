@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using System.Reflection;
 using Avalonia.Controls;
 using Bread.Utility;
@@ -7,40 +7,16 @@ namespace Bread.Mvc.Avalonia;
 
 public static class ComboBoxReactiveHelper
 {
-
-    public static void InitBy<T>(this ComboBox box, List<ListItemNode<T>> args) where T : Enum
+    public static void InitBy<T>(this ComboBox box, IEnumerable<T> values, IEnumerable<string> titles) where T : Enum
     {
-        box.ItemsSource = args;
-    }
-
-    public static void InitBy<T>(this ComboBox box, params ListItemNode<T>[] args) where T : Enum
-    {
-        box.ItemsSource = args;
-    }
-
-    public static void InitBy<T>(this ComboBox box, List<T> values, params string[] titles) where T : Enum
-    {
-        var count = values.Count;
+        var count = values.Count();
         if (count <= 0) return;
-
         var list = new List<ListItemNode<T>>();
-        for (int i = 0; i < count; i++) {
-            if (i >= titles.Length) break;
-            list.Add(new(titles[i], values[i]));
-        }
-        box.ItemsSource = list;
-    }
-
-    public static void InitBy<T, D>(this ComboBox box, D descriptioner, params T[] values)
-        where T : Enum
-        where D : IEnumDescriptioner<T>
-    {
-        var list = new List<ListItemNode<T>>();
-        foreach (var item in values) {
-            var title = descriptioner.GetDescription(item);
-            if (string.IsNullOrWhiteSpace(title)) continue;
-            list.Add(new(title, item));
-        }
+        using (var e1 = titles.GetEnumerator())
+        using (var e2 = values.GetEnumerator())
+            while (e1.MoveNext() && e2.MoveNext()) {
+                list.Add(new(e1.Current, e2.Current));
+            }
         box.ItemsSource = list;
     }
 
