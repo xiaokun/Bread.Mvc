@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
 		<Description>A collection of helper classes for Avalonia application base on Bread.Mvc.</Description>
 		<PackageTags>Avalonia, mvc, bread, aot, native</PackageTags>
 		<IsAotCompatible>true</IsAotCompatible>
@@ -8,7 +8,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Avalonia.Desktop" Version="11.3.9" />
+		<PackageReference Include="Avalonia.Desktop" Version="11.3.11" />
 	</ItemGroup>
 
 	<ItemGroup>

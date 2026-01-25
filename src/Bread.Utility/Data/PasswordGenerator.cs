@@ -29,7 +29,7 @@ public static class PasswordGenerator
 
         do {
             senhaForte = GeneratePassword(SenhaForte, size);
-        } while (!StringValidator.IsStrongPassword(senhaForte));
+        } while (!StringHelper.IsStrongPassword(senhaForte));
 
         return senhaForte;
     }

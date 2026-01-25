@@ -1,6 +1,3 @@
-﻿using System.ComponentModel;
-using System.Runtime.CompilerServices;
-
 namespace Bread.Utility;
 
 public static class DataExtensions
@@ -41,50 +38,6 @@ public static class DataExtensions
     {
         return (new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).AddSeconds(seconds).ToLocalTime();
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T? ToProperty<T>(this string input)
-    {
-        try {
-            var converter = TypeDescriptor.GetConverter(typeof(T));
-            if (converter != null) {
-                // Cast ConvertFromString(string text) : object to (T)
-                return (T?)converter.ConvertFromString(input);
-            }
-            return default(T);
-        }
-        catch (NotSupportedException ex) {
-            Log.Exception(ex);
-            return default(T);
-        }
-    }
-
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static string ToText<T>(this T obj)
-    {
-        if (obj == null) return string.Empty;
-
-        if (obj is double d) {
-            return $"{d:0.##}";
-        }
-
-        try {
-            var converter = TypeDescriptor.GetConverter(typeof(T));
-            if (converter != null) {
-                // Cast ConvertFromString(string text) : object to (T)
-                return converter.ConvertToString(obj) ?? string.Empty;
-            }
-            else {
-                return obj.ToString() ?? string.Empty;
-            }
-        }
-        catch (NotSupportedException ex) {
-            Log.Exception(ex);
-            return obj.ToString() ?? string.Empty;
-        }
-    }
-
 
     public static Dictionary<TKey, TValue> TryAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
       where TKey : notnull

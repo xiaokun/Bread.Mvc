@@ -1,11 +1,10 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Windows.Controls;
 using Bread.Utility;
 using CheckBox = System.Windows.Controls.CheckBox;
 using ComboBox = System.Windows.Controls.ComboBox;
 using TextBox = System.Windows.Controls.TextBox;
-using TextBoxBase = System.Windows.Controls.Primitives.TextBoxBase;
 
 namespace Bread.Mvc.WPF;
 
@@ -19,48 +18,74 @@ public static class ReactiveHelper
     /// <param name="box">TextBox</param>
     /// <param name="m">Model</param>
     /// <param name="exp">property</param>
-    public static void Bind<TModel, TPropertty>(this TextBox box, TModel m, Expression<Func<TModel, TPropertty>> exp)
-        where TModel : Model
+    public static void Bind<M, P>(this TextBox box, M m, Expression<Func<M, P>> exp, string? format = null)
+        where M : Model
+        where P : IParsable<P>
     {
-        var propertyInfo = (PropertyInfo)((MemberExpression)exp.Body).Member;
+        var property = (PropertyInfo)((MemberExpression)exp.Body).Member;
 
         m.Watch(() => {
             try {
-                var obj = (TPropertty?)propertyInfo.GetValue(m);
+                var obj = (P?)property.GetValue(m);
                 if (obj == null) return;
 
-                var text = obj.ToText();
-                if (string.IsNullOrEmpty(box.Text)) {
-                    box.Text = text;
-                    return;
-                }
-
-                var value = box.Text.ToProperty<TPropertty>();
-                if (value == null) return;
-                if (value.Equals(obj)) {
-                    return;
-                }
-
+                var text = string.IsNullOrWhiteSpace(format) ? obj.ToString() : string.Format(format, obj);
                 if (box.Text == text) return;
                 box.Text = text;
             }
             catch (Exception ex) {
                 Log.Exception(ex);
             }
-        }, propertyInfo.Name);
+        }, property.Name);
 
         box.TextChanged += (s, e) => {
             try {
                 var text = box.Text;
                 if (string.IsNullOrEmpty(text)) {
-                    propertyInfo.SetValue(m, default(TPropertty));
+                    property.SetValue(m, default(P));
                     return;
                 }
 
-                var value = text.ToProperty<TPropertty>();
-                if (value != null) {
-                    propertyInfo.SetValue(m, value);
+                if (P.TryParse(text, null, out var obj)) {
+                    property.SetValue(m, obj);
                 }
+                ;
+            }
+            catch (Exception ex) {
+                Log.Exception(ex);
+            }
+        };
+    }
+
+    /// <summary>
+    /// TextBox Bind to Model's T property
+    /// </summary>
+    public static void BindTo<M>(this TextBox box, M m, Expression<Func<M, string>> exp, string? format = null) where M : Model
+    {
+        var property = (PropertyInfo)((MemberExpression)exp.Body).Member;
+
+        m.Watch(() => {
+            try {
+                var obj = (string?)property.GetValue(m);
+                if (obj == null) return;
+
+                var text = string.IsNullOrWhiteSpace(format) ? obj.ToString() : string.Format(format, obj);
+                if (box.Text == text) return;
+                box.Text = text;
+            }
+            catch (Exception ex) {
+                Log.Exception(ex);
+            }
+        }, property.Name);
+
+        box.TextChanged += (s, e) => {
+            try {
+                var text = box.Text;
+                if (string.IsNullOrWhiteSpace(text)) {
+                    property.SetValue(m, string.Empty);
+                    return;
+                }
+                property.SetValue(m, text);
             }
             catch (Exception ex) {
                 Log.Exception(ex);
@@ -151,8 +176,8 @@ public static class ReactiveHelper
     /// <param name="btn"></param>
     /// <param name="m"></param>
     /// <param name="exp">property</param>
-    public static void Bind<TModel>(this Slider slider, TModel m, Expression<Func<TModel, double>> exp)
-        where TModel : Model
+    public static void Bind<M>(this Slider slider, M m, Expression<Func<M, double>> exp)
+        where M : Model
     {
         var propertyInfo = (PropertyInfo)((MemberExpression)exp.Body).Member;
 
@@ -196,7 +221,7 @@ public static class ReactiveHelper
         m.Watch(() => {
             try {
                 var value = (bool?)propertyInfo.GetValue(m);
-                if(value == null) return;
+                if (value == null) return;
                 if (value == btn.IsChecked) return;
                 btn.IsChecked = value.Value;
             }
@@ -217,8 +242,23 @@ public static class ReactiveHelper
     }
 
 
+    public static void InitBy<T>(this ComboBox box, IEnumerable<T> values, IEnumerable<string> titles) where T : Enum
+    {
+        var count = values.Count();
+        if (count <= 0) return;
+        var list = new List<ListItemNode<T>>();
+        using (var e1 = titles.GetEnumerator())
+        using (var e2 = values.GetEnumerator())
+            while (e1.MoveNext() && e2.MoveNext()) {
+                list.Add(new(e1.Current, e2.Current));
+            }
+        box.ItemsSource = list;
+    }
+
+
+
     /// <summary>
-    /// SelectedButton Bind to Model's bool property
+    /// ComboBox Bind to Model's  property
     /// </summary>
     /// <typeparam name="M"></typeparam>
     /// <param name="btn"></param>
@@ -226,91 +266,55 @@ public static class ReactiveHelper
     /// <param name="propertyName"></param>
     public static void Bind<M, T>(this ComboBox box, M m, Expression<Func<M, T>> exp) where M : Model
     {
-        var propertyInfo = (PropertyInfo)((MemberExpression)exp.Body).Member;
+        var p = (PropertyInfo)((MemberExpression)exp.Body).Member;
 
         m.Watch(() => {
             try {
-                var value = (T?)propertyInfo.GetValue(m);
+                var value = (T?)p.GetValue(m);
                 if (value == null) return;
-
-                var text = value.ToText();
-                if (box.Text == text) return;
-
-                for (int i = 0; i < box.Items.Count; i++) {
-                    var boxItem = box.Items[i];
-                    if (boxItem is ListItemNode<T> item) {
-                        if (item.Value.ToText() == text) {
-                            box.SelectedIndex = i;
-                            box.Text = item.Title;
-                            return;
+                var index = 0;
+                foreach (var item in box!.Items!) {
+                    if (item is ListItemNode<T> mode) {
+                        if (mode.Value == null) return;
+                        if (mode.Value.Equals(value)) {
+                            break;
                         }
                     }
-                    else if (boxItem is T strItem) {
-                        if (strItem.ToText() == text) {
-                            box.SelectedIndex = i;
-                            box.Text = strItem.ToText();
-                            return;
-                        }
+                    else {
+                        if (item != null && item.Equals(value))
+                            break;
                     }
+                    index++;
                 }
 
-                box.Text = text;
-                box.SelectedIndex = -1;
+                if (box.SelectedIndex != index) {
+                    box.SelectedIndex = index;
+                }
             }
             catch (Exception ex) {
                 Log.Exception(ex);
             }
 
-        }, propertyInfo.Name);
-
-        if (box.IsEditable) {
-            box.AddHandler(TextBoxBase.TextChangedEvent,
-                  new TextChangedEventHandler((s, e) => {
-                      try {
-                          var text = box.Text;
-                          if (string.IsNullOrEmpty(text)) {
-                              propertyInfo.SetValue(m, default(T));
-                              return;
-                          }
-
-                          var value = text.ToProperty<T>();
-                          propertyInfo.SetValue(m, value);
-                      }
-                      catch (Exception ex) {
-                          Log.Exception(ex);
-                      }
-                  }));
-        }
+        }, p.Name);
 
         box.SelectionChanged += (s, e) => {
             try {
-                if (box.SelectedIndex == -1) {
-                    box.Text = "";
-                    propertyInfo.SetValue(m, default(T));
-                    return;
-                }
+                if (box.SelectedIndex == -1) return;
+                var item = box.SelectedItem;
+                if (item == null) return;
 
-                var value = (T?)propertyInfo.GetValue(m);
-                if (value == null) return;
-                if (box.SelectedItem is ListItemNode<T> item) {
-                    var text = item.Value.ToText();
-                    if (value.ToText() == text) {
+                var value = (T?)p.GetValue(m);
+                if (item is ListItemNode<T> mode) {
+                    if (mode.Value == null) return;
+                    if (mode.Value.Equals(value)) {
                         return;
                     }
-
-                    if (box.IsEditable) box.Text = text;
-                    propertyInfo.SetValue(m, item.Value);
+                    p.SetValue(m, mode.Value);
                 }
-                else if (box.SelectedItem is T itemT) {
-                    var text = itemT.ToText();
-                    if (value.ToText() == text) {
-                        return;
-                    }
-
-                    if (box.IsEditable) box.Text = text;
-                    propertyInfo.SetValue(m, itemT);
+                else {
+                    if (item.Equals(value)) return;
+                    p.SetValue(m, item);
                 }
-
             }
             catch (Exception ex) {
                 Log.Exception(ex);

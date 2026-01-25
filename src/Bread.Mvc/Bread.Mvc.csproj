@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
 		<IsAotCompatible>true</IsAotCompatible>
 		<Description>A mvc framework for dotnet application development which fully support native aot.</Description>
 		<PackageTags>bread, mvc, aot, native, fast, ioc, avalonia, wpf</PackageTags>
