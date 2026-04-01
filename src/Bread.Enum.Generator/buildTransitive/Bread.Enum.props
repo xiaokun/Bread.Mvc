@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup>
+    <Analyzer Include="$(MSBuildThisFileDirectory)..\analyzers\dotnet\cs\Bread.Enum.Generator.dll" />
+  </ItemGroup>
+</Project>

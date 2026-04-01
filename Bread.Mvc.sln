@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.5.33424.131
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11620.152 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Bread.Mvc", "src\Bread.Mvc\Bread.Mvc.csproj", "{22997F43-34F9-4748-BD39-22DB664956EA}"
 EndProject
@@ -32,6 +32,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Ioc.Demo", "test\Bread.IoC.Demo\Bread.Ioc.Demo.csproj", "{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Ioc.Generator", "src\Bread.IoC.Generator\Bread.Ioc.Generator.csproj", "{6AAF9806-BE2D-CDD4-F72D-B535C9870681}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Enum", "src\Bread.Enum\Bread.Enum.csproj", "{EF9D8217-0BC7-43AF-AF93-A4DA20B2EABD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Enum.Generator", "src\Bread.Enum.Generator\Bread.Enum.Generator.csproj", "{3B7D3A15-28F0-F131-FA32-8DCE6C17820D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Enum.Demo", "test\Bread.Enum.Demo\Bread.Enum.Demo.csproj", "{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -71,6 +77,18 @@ Global
 		{6AAF9806-BE2D-CDD4-F72D-B535C9870681}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6AAF9806-BE2D-CDD4-F72D-B535C9870681}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6AAF9806-BE2D-CDD4-F72D-B535C9870681}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EF9D8217-0BC7-43AF-AF93-A4DA20B2EABD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF9D8217-0BC7-43AF-AF93-A4DA20B2EABD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF9D8217-0BC7-43AF-AF93-A4DA20B2EABD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF9D8217-0BC7-43AF-AF93-A4DA20B2EABD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B7D3A15-28F0-F131-FA32-8DCE6C17820D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B7D3A15-28F0-F131-FA32-8DCE6C17820D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B7D3A15-28F0-F131-FA32-8DCE6C17820D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B7D3A15-28F0-F131-FA32-8DCE6C17820D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -78,6 +96,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{559C45EC-8F03-4274-BBBE-B8DC36DA8D21} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
 		{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
+		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D717C0AA-4DDD-43CE-90B3-B7C377FD3F9F}
