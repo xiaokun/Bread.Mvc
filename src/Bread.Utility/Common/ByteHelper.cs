@@ -6,7 +6,7 @@ namespace Bread.Utility;
 /// <summary>
 /// byte字节数组操作辅助类
 /// </summary>
-public static class BytesTools
+public static class ByteHelper
 {
     public static readonly Encoding GB2312 = Encoding.GetEncoding("GB2312");
     public static readonly Encoding ASCII = Encoding.ASCII;
@@ -259,7 +259,7 @@ public static class BytesTools
         tmp[0] = buffer[start];
         tmp[1] = buffer[start + 1];
 
-        return BitConverter.ToUInt16(BytesTools.SwapBytes(tmp), 0);
+        return BitConverter.ToUInt16(ByteHelper.SwapBytes(tmp), 0);
     }
 
     /// <summary>
@@ -270,8 +270,8 @@ public static class BytesTools
     /// <returns></returns>
     internal static uint GetSwappedUint(byte[] buffer, int start)
     {
-        byte[] tmp = BytesTools.SubBuffer(buffer, start, 4);
-        return BitConverter.ToUInt32(BytesTools.SwapBytes(tmp), 0);
+        byte[] tmp = ByteHelper.SubBuffer(buffer, start, 4);
+        return BitConverter.ToUInt32(ByteHelper.SwapBytes(tmp), 0);
     }
 
     /// <summary>
@@ -454,5 +454,21 @@ public static class BytesTools
             sb.Append(bytes[i].ToString("X2", CultureInfo.CurrentCulture));
         }
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Aligns the given value to the specified alignment.
+    /// </summary>
+    /// <param name="size"></param>
+    /// <param name="alignment"></param>
+    /// <returns></returns>
+    public static uint Align(this uint value, uint alignment)
+    {
+        return (value + alignment - 1) & ~(alignment - 1);
+    }
+
+    public static int Align(this int value, int alignment)
+    {
+        return (value + alignment - 1) & ~(alignment - 1);
     }
 }

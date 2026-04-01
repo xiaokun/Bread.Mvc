@@ -27,17 +27,7 @@ public static class DataExtensions
         return string.Format("{0:x}", i - DateTime.Now.Ticks);
     }
 
-    public static long ToOffsetSeconds(this DateTime time)
-    {
-        var span = time.ToUniversalTime() - (new DateTime(1970, 1, 1));
-        if (span.TotalSeconds < 0) return 0;
-        return (long)span.TotalSeconds;
-    }
 
-    public static DateTime ToTime(this long seconds)
-    {
-        return (new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).AddSeconds(seconds).ToLocalTime();
-    }
 
     public static Dictionary<TKey, TValue> TryAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
       where TKey : notnull

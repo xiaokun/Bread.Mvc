@@ -2,6 +2,19 @@ namespace Bread.Utility;
 
 public static class DateTimeHelper
 {
+    public static long ToOffsetSeconds(this DateTime time)
+    {
+        var span = time.ToUniversalTime() - (new DateTime(1970, 1, 1));
+        if (span.TotalSeconds < 0) return 0;
+        return (long)span.TotalSeconds;
+    }
+
+
+    public static DateTime ToTime(this long seconds)
+    {
+        return (new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).AddSeconds(seconds).ToLocalTime();
+    }
+
     public static string GetWeekString(this DateTime time)
     {
         switch (time.DayOfWeek) {
