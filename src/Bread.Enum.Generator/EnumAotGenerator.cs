@@ -121,36 +121,39 @@ public sealed class EnumAotGenerator : IIncrementalGenerator
                     static () => new {{helperName}}());
             }
 
-            private static readonly {{enumTypeName}}[] s_values = new[]
-            {
-                {{valuesLines}}
-            };
+            private static readonly global::System.Lazy<{{enumTypeName}}[]> s_values = new(
+                static () => new[]
+                {
+                    {{valuesLines}}
+                });
 
-            private static readonly string[] s_names = new[]
-            {
-                {{namesLines}}
-            };
+            private static readonly global::System.Lazy<string[]> s_names = new(
+                static () => new[]
+                {
+                    {{namesLines}}
+                });
 
-            private static readonly string[] s_labels = new[]
-            {
-                {{labelsLines}}
-            };
+            private static readonly global::System.Lazy<string[]> s_labels = new(
+                static () => new[]
+                {
+                    {{labelsLines}}
+                });
 
             public global::System.Type EnumType => typeof({{enumTypeName}});
 
             public global::System.Array GetValues()
             {
-                return ({{enumTypeName}}[])s_values.Clone();
+                return ({{enumTypeName}}[])s_values.Value.Clone();
             }
 
             public string[] GetNames()
             {
-                return (string[])s_names.Clone();
+                return (string[])s_names.Value.Clone();
             }
 
             public string[] GetLabels()
             {
-                return (string[])s_labels.Clone();
+                return (string[])s_labels.Value.Clone();
             }
 
             public bool IsDefined(int value)

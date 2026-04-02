@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.4.11620.152 stable
+VisualStudioVersion = 18.4.11620.152
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Bread.Mvc", "src\Bread.Mvc\Bread.Mvc.csproj", "{22997F43-34F9-4748-BD39-22DB664956EA}"
 EndProject
@@ -38,6 +38,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Enum.Generator", "src\Bread.Enum.Generator\Bread.Enum.Generator.csproj", "{3B7D3A15-28F0-F131-FA32-8DCE6C17820D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Enum.Demo", "test\Bread.Enum.Demo\Bread.Enum.Demo.csproj", "{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bread.Enum.Demo.Nuget", "test\Bread.Enum.Demo.Nuget\Bread.Enum.Demo.Nuget.csproj", "{3D20B76E-B493-3D20-D777-7545518E6AB0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -89,6 +91,10 @@ Global
 		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3D20B76E-B493-3D20-D777-7545518E6AB0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3D20B76E-B493-3D20-D777-7545518E6AB0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3D20B76E-B493-3D20-D777-7545518E6AB0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3D20B76E-B493-3D20-D777-7545518E6AB0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -97,6 +103,7 @@ Global
 		{559C45EC-8F03-4274-BBBE-B8DC36DA8D21} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
 		{78C55B0B-4CFF-4C6B-992E-69DEDC36FE4F} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
 		{B9064CFC-8BBC-82E6-1821-64F8DDD9DBDF} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
+		{3D20B76E-B493-3D20-D777-7545518E6AB0} = {439A8E6A-2286-447B-A1A7-864D5B63DD19}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D717C0AA-4DDD-43CE-90B3-B7C377FD3F9F}
