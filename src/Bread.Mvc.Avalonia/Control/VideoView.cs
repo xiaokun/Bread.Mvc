@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
@@ -87,7 +87,7 @@ public class VideoView : NativeControlHost
         if (_floatingContent != null) return;
 
         _floatingContent = new Window() {
-            SystemDecorations = SystemDecorations.None,
+            WindowDecorations = WindowDecorations.None,
             TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent },
             Background = Brushes.Transparent,
             CanResize = false,

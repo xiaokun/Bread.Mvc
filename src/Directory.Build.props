@@ -8,7 +8,7 @@
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 	</PropertyGroup>
     <PropertyGroup>
-        <Version>1.5.9</Version>
+        <Version>1.6.0</Version>
         <Authors>fuxiaokun</Authors>
         <Owners>fuxiaokun</Owners>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>

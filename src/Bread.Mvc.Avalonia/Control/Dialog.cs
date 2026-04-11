@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -39,9 +39,10 @@ public class InnerDialog : UserControl
             _window.TransparencyBackgroundFallback = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
         }
 
-        _window.ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.NoChrome;
+        _window.WindowDecorations = WindowDecorations.None;
         _window.ExtendClientAreaTitleBarHeightHint = 0;
         _window.ExtendClientAreaToDecorationsHint = true;
+   
 
         _window.CanResize = false;
         _window.BorderBrush = new SolidColorBrush(Colors.Transparent);
