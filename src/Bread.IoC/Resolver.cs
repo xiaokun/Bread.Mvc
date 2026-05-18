@@ -49,7 +49,7 @@ public sealed class GenericResolver<TCreator, TType> : IResolver where TCreator 
     public void Dispose()
     {
         if (_disposed) {
-            throw new ObjectDisposedException("Instance resolver was disposed. It may happen because the scope was disposed.");
+            return;
         }
 
         if (_cache != null && _cache is IDisposable disposable) {
@@ -77,7 +77,7 @@ public sealed class InstanceResolver : IResolver
     public void Dispose()
     {
         if (_disposed) {
-            throw new ObjectDisposedException("Instance resolver was disposed. It may happen because the scope was disposed.");
+            return;
         }
 
         if (_instance != null && _instance is IDisposable disposable) {
