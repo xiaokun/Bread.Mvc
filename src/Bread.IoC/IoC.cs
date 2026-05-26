@@ -78,11 +78,19 @@ public static class IoC
         throw new ServiceIsNotRegistered($"Type {t.FullName} is missing in resolver.");
     }
 
+
+    static bool _isDisposed = false;
+
     public static void Dispose()
     {
+        if (_isDisposed) return;
+        _isDisposed = true;
+
         foreach (var resolver in Resolvers) {
             resolver.Value.Dispose();
         }
+
+        Resolvers.Clear();
     }
 }
 
