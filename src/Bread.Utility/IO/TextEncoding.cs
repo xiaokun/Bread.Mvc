@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace Bread.Utility;
 
@@ -39,11 +39,9 @@ public class TextEncodingDetector
         byte[] ss = r.ReadBytes(i);
         if (IsUTF8Bytes(ss) || (ss[0] == 0xEF && ss[1] == 0xBB && ss[2] == 0xBF)) {
             reVal = Encoding.UTF8;
-        }
-        else if (ss[0] == 0xFE && ss[1] == 0xFF && ss[2] == 0x00) {
+        } else if (ss[0] == 0xFE && ss[1] == 0xFF && ss[2] == 0x00) {
             reVal = Encoding.BigEndianUnicode;
-        }
-        else if (ss[0] == 0xFF && ss[1] == 0xFE && ss[2] == 0x41) {
+        } else if (ss[0] == 0xFF && ss[1] == 0xFE && ss[2] == 0x41) {
             reVal = Encoding.Unicode;
         }
         r.Close();
@@ -73,8 +71,7 @@ public class TextEncodingDetector
                         return false;
                     }
                 }
-            }
-            else {
+            } else {
                 //若是UTF-8 此时第一位必须为1 
                 if ((curByte & 0xC0) != 0x80) {
                     return false;

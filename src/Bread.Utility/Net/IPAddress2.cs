@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 
 namespace Bread.Utility;
 
@@ -42,8 +42,7 @@ public class IPAddress2 : IEquatable<IPAddress2>
         IPAddress = new IPAddress(Data);
         _ip = ip;
 
-        if((Data[0] == 0) && (Data[1] == 0) && (Data[2] == 0) && (Data[3] == 0))
-        {
+        if ((Data[0] == 0) && (Data[1] == 0) && (Data[2] == 0) && (Data[3] == 0)) {
             IsEmpty = true;
         }
 
@@ -109,7 +108,7 @@ public class IPAddress2 : IEquatable<IPAddress2>
 
     public bool Equals(IPAddress2? other)
     {
-        if(other == null) return false;
+        if (other == null) return false;
         if (!IsValid) return false;
         if (!other.IsValid) return false;
         if (Data[0] != other.Data[0]) return false;

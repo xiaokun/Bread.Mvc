@@ -1,4 +1,4 @@
-﻿namespace Bread.Utility;
+namespace Bread.Utility;
 
 public class SingleApplication : IDisposable
 {
@@ -13,7 +13,7 @@ public class SingleApplication : IDisposable
 
     public bool CheckRunning(Guid id)
     {
-       return CheckRunning(id.ToString());
+        return CheckRunning(id.ToString());
     }
 
     public bool CheckRunning(string id)
@@ -30,14 +30,12 @@ public class SingleApplication : IDisposable
 
             if (canCreate) {
                 _mutex = mutex;
-            }
-            else {
+            } else {
                 mutex?.Dispose();
             }
 
             return !canCreate;
-        }
-        catch (Exception) {
+        } catch (Exception) {
             return true;
         }
     }

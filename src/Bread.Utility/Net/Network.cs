@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
@@ -16,8 +16,7 @@ public static class Network
             var ip = string.Empty;
             if (url.Contains(":") == false && IPAddress2.IsValidIP(url)) {
                 ip = url;
-            }
-            else {
+            } else {
                 var host = (new Uri(url)).Host;
                 var dns = await Dns.GetHostAddressesAsync(host);
                 if (dns.Length == 0 || dns[0].ToString().Length <= 6) {
@@ -46,8 +45,7 @@ public static class Network
                 Log.Error($"ping {url} {ip} fail");
                 return false;
             }
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Error($"ping url fail. {url}, {ex.Message}");
             return false;
         }
@@ -74,8 +72,7 @@ public static class Network
                 }
             }
             return list;
-        }
-        catch (Exception) {
+        } catch (Exception) {
             return new List<IPAddress2>();
         }
     }
@@ -210,8 +207,7 @@ public static class Network
                     if (IsInSameSubnet(unicast.Address, ip, unicast.IPv4Mask)) {
                         return new IPAddress2(unicast.Address.GetAddressBytes());
                     }
-                }
-                catch (Exception ex) {
+                } catch (Exception ex) {
                     Log.Exception(ex);
                 }
             }

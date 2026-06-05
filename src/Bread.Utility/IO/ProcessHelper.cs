@@ -69,7 +69,6 @@ public class ProcessHelper
         return p;
     }
 
-
     public static string ShellCmd(params string[] paras)
     {
         string output = string.Empty;
@@ -97,9 +96,6 @@ public class ProcessHelper
         }
         return output;
     }
-
-   
-
 
     public static string? GetExePath()
     {

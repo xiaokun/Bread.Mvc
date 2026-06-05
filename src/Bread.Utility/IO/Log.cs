@@ -116,16 +116,14 @@ public static class Log
             for (int i = filepaths.Length - 1; i >= 0; i--) {
                 var file = new FileInfo(filepaths[i]);
                 if (file.Exists && (DateTime.Now - file.CreationTime).TotalDays > days) {
-                    try { file.Delete(); }
-                    catch (Exception ex) {
+                    try { file.Delete(); } catch (Exception ex) {
                         Log.Error($"[APP]\t清理过期日志时异常: {file.Name}");
                         Log.Exception(ex);
                         continue;
                     }
                 }
             }
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Error("[APP]\t清理过期日志时异常");
             Log.Exception(ex);
         }
@@ -226,7 +224,7 @@ public static class Log
         WriteLine("Debug", debug, category, className, methondName, lineNumber);
     }
 
-  
+
 
     public static void Exception(Exception ex)
     {

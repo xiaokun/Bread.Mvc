@@ -8,6 +8,7 @@
 		<PackageReadmeFile>ReadMe.md</PackageReadmeFile>
 		<IncludeBuildOutput>false</IncludeBuildOutput>
 		<NoWarn>$(NoWarn);NU5128</NoWarn>
+		<IsTrimmable>false</IsTrimmable>
 	</PropertyGroup>
 
 	<ItemGroup>

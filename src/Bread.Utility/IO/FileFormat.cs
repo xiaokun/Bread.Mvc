@@ -1,4 +1,4 @@
-﻿namespace Bread.Utility;
+namespace Bread.Utility;
 
 public static class PowerPointFileFormat
 {
