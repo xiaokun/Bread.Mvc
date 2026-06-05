@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 
 namespace Bread.Enum;
 
@@ -81,7 +80,9 @@ public static class BreadEnum
         where TEnum : struct, global::System.Enum
     {
         var enumType = typeof(TEnum);
-        EnsureFactoryRegistered(enumType);
+        if (_helperFactories.ContainsKey(enumType) == false) {
+            throw new InvalidDataException($"{enumType.FullName} not registed");
+        }
 
         if (_helpers.TryGetValue(enumType, out var existing)) {
             helper = existing;
@@ -107,28 +108,5 @@ public static class BreadEnum
         throw new NotSupportedException(
             $"Enum helper not registered for '{typeof(TEnum).FullName}'. " +
             "Please mark enum with [BreadEnum] and ensure source generation is enabled.");
-    }
-
-    private static void EnsureFactoryRegistered(Type enumType)
-    {
-        if (_helperFactories.ContainsKey(enumType)) {
-            return;
-        }
-
-        var helperTypeName = BuildHelperTypeName(enumType);
-        var helperType = enumType.Assembly.GetType(helperTypeName, throwOnError: false);
-        if (helperType is null) {
-            return;
-        }
-
-        RuntimeHelpers.RunClassConstructor(helperType.TypeHandle);
-    }
-
-    private static string BuildHelperTypeName(Type enumType)
-    {
-        var namespacePrefix = string.IsNullOrWhiteSpace(enumType.Namespace)
-            ? string.Empty
-            : enumType.Namespace + ".";
-        return namespacePrefix + enumType.Name + "EnumAot";
     }
 }
