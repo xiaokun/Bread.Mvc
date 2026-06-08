@@ -25,6 +25,7 @@ public static class INIConfigExtension
         }
     }
 
+
     public static void Load(this INIConfig config, string group, string key, out bool value)
     {
         value = false;
