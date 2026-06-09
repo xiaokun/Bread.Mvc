@@ -52,8 +52,7 @@ public class INIConfig
         if (Directory.Exists(folder) == false) {
             try {
                 Directory.CreateDirectory(folder);
-            }
-            catch (Exception ex) {
+            } catch (Exception ex) {
                 Log.Exception(ex);
             }
         }
@@ -95,11 +94,9 @@ public class INIConfig
             }
 
             if (group != null) Groups.Add(group.Name, group); //add the last category
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Exception(ex);
-        }
-        finally {
+        } finally {
             HasModified = false;
         }
     }
@@ -127,7 +124,7 @@ public class INIConfig
             }
 
             foreach (var g in Groups) {
-                if(g.Value.Items.Count > 0) {
+                if (g.Value.Items.Count > 0) {
                     g.Value.SaveTo(writer);
                 }
             }
@@ -135,11 +132,9 @@ public class INIConfig
             writer.Flush();
             successd = true;
             HasModified = false;
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Exception(ex);
-        }
-        finally {
+        } finally {
             if (File.Exists(bakPath)) {
                 if (!successd) {
                     File.Copy(bakPath, _path, true);
@@ -165,8 +160,7 @@ public class INIConfig
             if (File.Exists(path)) {
                 File.Delete(old);
             }
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Exception(ex);
         }
     }
@@ -181,7 +175,7 @@ public class INIConfig
         try {
             var dir = System.IO.Path.GetDirectoryName(path);
             if (string.IsNullOrWhiteSpace(dir)) {
-               Log.Error($"目录 {dir} 不存在");
+                Log.Error($"目录 {dir} 不存在");
                 return;
             }
 
@@ -191,8 +185,7 @@ public class INIConfig
 
             File.Copy(_path, path, true);
             _path = path;
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Exception(ex);
         }
     }
@@ -270,8 +263,7 @@ public class INIConfig
                     Items[key] = value;
                     HasModified = true;
                 }
-            }
-            else {
+            } else {
                 Items.Add(key, value);
                 HasModified = true;
             }
@@ -288,8 +280,7 @@ public class INIConfig
                 c.Items[key] = value;
                 HasModified = true;
             }
-        }
-        else {
+        } else {
             c.Items.Add(key, value);
             HasModified = true;
         }

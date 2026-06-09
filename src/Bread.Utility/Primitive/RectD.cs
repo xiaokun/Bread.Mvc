@@ -106,8 +106,6 @@ public struct RectD : IEquatable<RectD>, IParsable<RectD>
         return new RectD(l, t, r - l, b - t);
     }
 
-
-
     public RectD Intersect(RectD rc)
     {
         var x1 = Math.Max(X, rc.X);

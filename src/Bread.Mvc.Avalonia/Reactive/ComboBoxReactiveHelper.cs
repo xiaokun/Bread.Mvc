@@ -39,8 +39,7 @@ public static class ComboBoxReactiveHelper
                         if (mode.Value.Equals(value)) {
                             break;
                         }
-                    }
-                    else {
+                    } else {
                         if (item != null && item.Equals(value))
                             break;
                     }
@@ -50,8 +49,7 @@ public static class ComboBoxReactiveHelper
                 if (box.SelectedIndex != index) {
                     box.SelectedIndex = index;
                 }
-            }
-            catch (Exception ex) {
+            } catch (Exception ex) {
                 Log.Exception(ex);
             }
         }, p.Name);
@@ -69,13 +67,11 @@ public static class ComboBoxReactiveHelper
                         return;
                     }
                     p.SetValue(m, mode.Value);
-                }
-                else {
+                } else {
                     if (item.Equals(value)) return;
                     p.SetValue(m, item);
                 }
-            }
-            catch (Exception ex) {
+            } catch (Exception ex) {
                 Log.Exception(ex);
             }
         };
