@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform;
@@ -293,6 +293,43 @@ public static class AvaloniaHelper
         catch (Exception ex) {
             Log.Exception(ex);
             return string.Empty;
+        }
+    }
+
+
+    public static async Task<List<string>> PickFiles(this Visual v, string caption, FileFilter[] flters)
+    {
+        var win = TopLevel.GetTopLevel(v);
+        if (win == null) return new List<string>();
+
+        var list = new List<FilePickerFileType>();
+        foreach (var f in flters) {
+            list.Add(f.ToFilter());
+        }
+
+        var options = new FilePickerOpenOptions() {
+            Title = caption,
+            AllowMultiple = true,
+            FileTypeFilter = list,
+        };
+
+        try {
+            var storage = win.StorageProvider;
+            var files = await storage.OpenFilePickerAsync(options);
+            if (files.Count == 0) return new List<string>();
+
+            var paths = new List<string>();
+            foreach (var file in files) {
+                var path = file.TryGetLocalPath();
+                if (path != null) {
+                    paths.Add(path);
+                }
+            }
+
+            return paths;
+        } catch (Exception ex) {
+            Log.Exception(ex);
+            return new List<string>();
         }
     }
 
