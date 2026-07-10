@@ -21,11 +21,18 @@ public class SerialWorkQueue<T1, T2, T3> : IDisposable
     ConcurrentQueue<SerialWorkQueueAction> _topTasks;
 
     bool _isStarted = false;
-    string _moduleName;
+    string _moduleName = string.Empty;
 
-    AutoResetEvent _waitEvent = new AutoResetEvent(false);
-    AutoResetEvent _cancelEvent = new AutoResetEvent(false);
+    AutoResetEvent _waitEvent = new(false);
+    AutoResetEvent _cancelEvent = new(false);
+
     private bool disposedValue;
+
+    public SerialWorkQueue()
+    {
+        _tasks = new ConcurrentQueue<SerialWorkQueueAction>();
+        _topTasks = new ConcurrentQueue<SerialWorkQueueAction>();
+    }
 
     /// <summary>
     /// SerialTaskQueue 构造函数
@@ -33,10 +40,9 @@ public class SerialWorkQueue<T1, T2, T3> : IDisposable
     /// <param name="moduleName">模块名称，用于输出日志</param>
     /// <param name="sleepTime">空闲时循环等待时间，单位毫秒</param>
     public SerialWorkQueue(string? moduleName = null)
+        : this()
     {
         _moduleName = moduleName.IfBlank(String.Empty);
-        _tasks = new ConcurrentQueue<SerialWorkQueueAction>();
-        _topTasks = new ConcurrentQueue<SerialWorkQueueAction>();
     }
 
     public void Start()
@@ -59,8 +65,7 @@ public class SerialWorkQueue<T1, T2, T3> : IDisposable
             _topTasks.Clear();
             _tasks.Clear();
             Log.Info($"{nameof(SerialWorkQueue)}:{_moduleName} stopped", "[UTL]");
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Error(ex.ToString());
         }
     }
@@ -110,8 +115,7 @@ public class SerialWorkQueue<T1, T2, T3> : IDisposable
 
                 _waitEvent.WaitOne(SleepTime);
             }
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Exception(ex);
         }
     }
@@ -131,8 +135,7 @@ public class SerialWorkQueue<T1, T2, T3> : IDisposable
 
         try {
             task.Action(task.Parameter1, task.Parameter2, task.Parameter3);
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             Log.Error($"action in {task.Name ?? String.Empty} failed: {ex.Message}");
             Log.Exception(ex);
         }

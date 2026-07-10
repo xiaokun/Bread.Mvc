@@ -22,11 +22,17 @@ public class SerialWorkQueue : IDisposable
     ConcurrentQueue<SerialWorkQueueAction> _topTasks;
 
     bool _isStarted = false;
-    string _moduleName;
+    string _moduleName = string.Empty;
 
     AutoResetEvent _waitEvent = new AutoResetEvent(false);
     AutoResetEvent _stopEvent = new AutoResetEvent(false);
     private bool disposedValue;
+
+    public SerialWorkQueue()
+    {
+        _tasks = new ConcurrentQueue<SerialWorkQueueAction>();
+        _topTasks = new ConcurrentQueue<SerialWorkQueueAction>();
+    }
 
     /// <summary>
     /// SerialTaskQueue 构造函数
@@ -34,10 +40,9 @@ public class SerialWorkQueue : IDisposable
     /// <param name="moduleName">模块名称，用于输出日志</param>
     /// <param name="sleepTime">空闲时循环等待时间，单位毫秒</param>
     public SerialWorkQueue(string? moduleName = null)
+        :this()
     {
         _moduleName = moduleName.IfBlank(String.Empty);
-        _tasks = new ConcurrentQueue<SerialWorkQueueAction>();
-        _topTasks = new ConcurrentQueue<SerialWorkQueueAction>();
     }
 
     public void Start()
