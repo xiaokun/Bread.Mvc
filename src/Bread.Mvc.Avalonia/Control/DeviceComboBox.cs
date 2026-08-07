@@ -7,19 +7,19 @@ using Bread.Utility;
 
 namespace Bread.Mvc.Avalonia;
 
-internal class DeviceComboBox : ComboBox
+public class DeviceComboBox : ComboBox
 {
     protected override Type StyleKeyOverride => typeof(ComboBox);
 
     public DeviceComboBox() : base()
     {
         Loaded += DeviceComboBox_Loaded;
-        SelectionChanged += OnvifComboBox_SelectionChanged;
     }
 
     bool _isLoaded = false;
     private void DeviceComboBox_Loaded(object? sender, RoutedEventArgs e)
     {
+        SelectionChanged += OnvifComboBox_SelectionChanged;
         _isLoaded = true;
     }
 
@@ -29,10 +29,12 @@ internal class DeviceComboBox : ComboBox
     Model? _data = null;
     PropertyInfo? _dp = null;
 
+    Func<string?, Task<string?>>? _editNewValue;
+
     bool _enableSelectChange = true;
 
     public void BindModel<D, M>(D data, Expression<Func<D, ReadOnlyCollection<Device>>> dexp,
-        M model, Expression<Func<M, string>> mexp)
+        M model, Expression<Func<M, string>> mexp, Func<string?, Task<string?>>? editNewValue = null)
         where D : Model
         where M : Model
     {
@@ -43,17 +45,20 @@ internal class DeviceComboBox : ComboBox
         _data = data;
         _dp = (PropertyInfo)((MemberExpression)dexp.Body).Member;
         _data.Watch(OnDataChanged, _dp.Name);
+
+        _editNewValue = editNewValue;
     }
 
     void OnModelChanged()
     {
         if (_mp == null) return;
 
+        _enableSelectChange = false;
         try {
             var val = _mp.GetValue(_model) as string;
             if (val == null) return;
 
-            int num = 0;
+            int num = 2;
             bool found = false;
             foreach (var item in Items) {
                 if (item == null) {
@@ -77,9 +82,14 @@ internal class DeviceComboBox : ComboBox
 
             if (found && SelectedIndex != num) {
                 SelectedIndex = num;
+            } else {
+                SelectedIndex = -1;
+                PlaceholderText = val;
             }
         } catch (Exception ex) {
             Log.Exception(ex);
+        } finally {
+            _enableSelectChange = true;
         }
     }
 
@@ -90,57 +100,68 @@ internal class DeviceComboBox : ComboBox
         if (_mp == null || _model == null) return;
 
         _enableSelectChange = false;
+        try {
 
-        var list = _dp.GetValue(_data) as ReadOnlyCollection<Device>;
-        if (list == null) return;
+            var list = _dp.GetValue(_data) as ReadOnlyCollection<Device>;
+            if (list == null) return;
 
-        var val = _mp.GetValue(_model) as string;
-        if (val == null) return;
+            var val = _mp.GetValue(_model) as string;
+            if (val == null) return;
 
-        SelectedIndex = -1;
-        Items.Clear();
-        Items.Add(Device.Empty);
+            Items.Clear();
+            Items.Add(Device.Empty);
+            Items.Add(new Device { Title = "自定义" });
 
-        int index = -1;
-        Device? selectedItem = null;
+            int index = -1;
+            Device? selectedItem = null;
 
-        for (int i = 0; i < list.Count; i++) {
-            var item = list[i];
-            Items.Add(item);
-            if (item.Value == val) {
-                index = i + 1;
-                selectedItem = item;
+            for (int i = 0; i < list.Count; i++) {
+                var item = list[i];
+                Items.Add(item);
+                if (item.Value == val) {
+                    index = i + 2;
+                    selectedItem = item;
+                }
             }
-        }
 
-        if (index == -1 || string.IsNullOrWhiteSpace(val)) {
-            SelectedIndex = 0;
-        } else {
-            SelectedIndex = index;
+            if (index == -1 || string.IsNullOrWhiteSpace(val)) {
+                SelectedIndex = -1;
+                PlaceholderText = val;
+            } else {
+                SelectedIndex = index;
+            }
+        } finally {
+            _enableSelectChange = true;
         }
-
-        _enableSelectChange = true;
     }
 
 
-    private void OnvifComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private async void OnvifComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_isLoaded == false) return;
         if (_enableSelectChange == false) return;
         if (_dp == null || _data == null) return;
         if (_mp == null || _model == null) return;
 
-        if (SelectedIndex == -1 || SelectedIndex == 0) {
+        var val = _mp.GetValue(_model) as string;
+
+        if (SelectedIndex == 0) {
             _mp.SetValue(_model, string.Empty);
             return;
         }
 
-        var val = _mp.GetValue(_model) as string;
-        if (val == null) return;
+        if (SelectedIndex == 1) {
+            if (_editNewValue != null) {
+                var newVal = await _editNewValue(val);
+                if (newVal != null) {
+                    _mp.SetValue(_model, newVal ?? string.Empty);
+                }
+            }
+            return;
+        }
 
         var item = this.SelectedItem as Device;
         if (item == null) return;
-
         if (item.Value == val) return;
 
         _mp.SetValue(_model, item.Value);

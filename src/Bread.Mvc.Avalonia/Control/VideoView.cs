@@ -124,8 +124,7 @@ public class VideoView : NativeControlHost
 
         if (show && _attached) {
             _floatingContent.Show(win);
-        }
-        else
+        } else
             _floatingContent.Hide();
     }
 
