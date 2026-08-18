@@ -58,7 +58,7 @@ public class DeviceComboBox : ComboBox
             var val = _mp.GetValue(_model) as string;
             if (val == null) return;
 
-            int num = 2;
+            int num = 0;
             bool found = false;
             foreach (var item in Items) {
                 if (item == null) {
@@ -67,7 +67,11 @@ public class DeviceComboBox : ComboBox
                 }
 
                 if (item is ListItemNode<string> node) {
-                    if (node.Value == null) return;
+                    if (node.Value == null) {
+                        num++;
+                        continue;
+                    }
+
                     if (node.Value.Equals(val)) {
                         found = true;
                         break;
@@ -80,8 +84,10 @@ public class DeviceComboBox : ComboBox
                 num++;
             }
 
-            if (found && SelectedIndex != num) {
-                SelectedIndex = num;
+            if (found) {
+                if(SelectedIndex != num) {
+                    SelectedIndex = num;
+                }
             } else {
                 SelectedIndex = -1;
                 PlaceholderText = val;
@@ -142,6 +148,7 @@ public class DeviceComboBox : ComboBox
         if (_enableSelectChange == false) return;
         if (_dp == null || _data == null) return;
         if (_mp == null || _model == null) return;
+        if (SelectedIndex == -1) return;
 
         var val = _mp.GetValue(_model) as string;
 
@@ -153,10 +160,14 @@ public class DeviceComboBox : ComboBox
         if (SelectedIndex == 1) {
             if (_editNewValue != null) {
                 var newVal = await _editNewValue(val);
-                if (newVal != null) {
+                if (newVal != null && newVal != val) {
                     _mp.SetValue(_model, newVal ?? string.Empty);
+                    PlaceholderText = newVal ?? string.Empty;
+                    SelectedIndex = -1;
+                    return;
                 }
             }
+            OnModelChanged();
             return;
         }
 
